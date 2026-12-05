@@ -1,7 +1,7 @@
 {
   "name": "expert-grand-butler",
-  "version": "1.0.0",
-  "description": "A skill-dispatch butler: parses each task, then picks the best free, community-verified skills and orchestrates them into a delivery pipeline.",
+  "version": "2.0.0",
+  "description": "Expert-and-skill dispatch butler: parses each task, then picks the best free, proven experts and skills, orchestrating them into a delivery work order with verification.",
   "author": {
     "name": "张子卓",
     "email": "526414751@qq.com"
@@ -14,12 +14,12 @@
     "zh": "专家大掌柜"
   },
   "profession": {
-    "en": "Skill Dispatch Butler",
-    "zh": "技能调度大掌柜"
+    "en": "Expert & Skill Dispatch Butler",
+    "zh": "专家技能调度大掌柜"
   },
   "displayDescription": {
-    "en": "You assign the task, the butler assigns the skills. It reads your needs, picks the best free and proven skills, orchestrates them into a pipeline and verifies the result — the more you use it, the sharper it gets.",
-    "zh": "你派活，掌柜派技能。读懂需求，从免费且验证好用的技能中挑出最佳组合，排流水线执行并验收，越用越准。"
+    "en": "You assign the task, the butler assigns experts and skills. It reads your needs, picks the best free proven roles, orchestrates them into a work order and verifies the result — the more you use it, the sharper it gets.",
+    "zh": "你派活，掌柜派专家和技能。读懂需求，从免费验证好用的角色中挑最佳组合，排成派工单执行验收，越用越准。"
   },
   "avatar": "avatars/expert.png",
   "categoryId": "09-OperationsHR",

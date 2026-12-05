@@ -1,137 +1,172 @@
-# 预置推荐组合（人工整理，非统计产物）
+# 预置推荐组合（本机实存版 · 2026-12-06 重建）
 
-> 这是**人工筛选的高置信组合**，覆盖已知的高频任务类型，用于冷启动阶段"第一次就能走对路"。
-> 与 `data/combo_library.md`（脚本统计生成、靠真实使用自动晋级）是两套东西：
-> **本文件的组合在匹配时会作为候选参考；一旦被真实调用并记录，就会自动进入统计组合库。**
+> **重建说明**：此前该文件列出了约 40 个技能名，逐条与本机索引核对后发现**几乎全部不存在**
+> （如 `formal-doc-dual-delivery`、`office-preview-qc`、`deai-promax` 等来自另一台机器的旧库）。
+> 大掌柜按它推荐会调出「幽灵技能」。本版已全部替换为**本机 `data/skill_index.json` 中实存的技能名**，
+> 每行都经过可用性校验。今后每次升级，都必须跑一次校验：
 >
-> 组合内的技能名均已在本机技能索引中核实存在。标 `(?)` 的表示**该环节待实测确认是否需要**。
-
----
-
-## 1. 正式方案类文档（Word + PPT 双版本）· 最高频
-
-```
-formal-doc-dual-delivery
-  → project-requirement-plan-design (?)   需求澄清，项目方信息不全时必上
-  → consulting-doc-kit (?)                需要标准十章节结构时替代/补充上一条
-  → office-preview-qc                     交付前目视排版质检（必过）
-```
-适用：项目建议书、可研报告、商业计划书、申报方案、白皮书。
-要点：先 HTML 预览、再出 Word；正式方案默认配 PPT 汇报版。
-
-## 2. 投标 / 竞标方案
-
-```
-bid-tech-penetration-proposal             招标文件穿透解读 → 合作/投标方案
-  → bid-proposal-writer (?)               培训类标书改用这一支
-  → formal-doc-dual-delivery (?)          需要 Word+PPT 双版本时叠加
-  → office-preview-qc
-```
-
-## 3. 战略规划咨询
-
-```
-blm-strategy-leading-model                BLM 四维十面五步工作流
-  → office-preview-qc
-```
-产出：《BLM 模型战略分析与任务分解报告》Word + PPT。
-
-## 4. 培训课程开发
-
-```
-wangshaopeng-course-dev                   五份成稿（学员分析/框架/大纲/课件/讲师手册）
-  → teaching-ppt-generator (?)            高职院校授课课件场景改用这一支
-  → ppt-generator (?)                     需要通用演示文稿时
-  → office-preview-qc
-```
-
-## 5. 行业 / 企业研究
-
-```
-haiawake-industry-research (或 industry-research-framework)
-  → company-research (?)                  需要企业实体、竞品名录时
-  → quantitative-analysis (?)             有定量数据需做交叉分析与显著性检验时
-  → smart-charts (?)                      需要把数据变成交互图表时
-  → formal-doc-dual-delivery              汇总为正式报告
-```
-另：`summarize-all` / `summarize` 用于长材料速读；`markitdown` 用于批量摄取多格式资料。
-
-## 6. 定量数据分析
-
-```
-quantitative-analysis                     两阶段：交叉分析表 → HTML 图表报告
-  → smart-charts (?)                      需要独立交互图表时
-  → project-analysis-report (?)           多份 Excel 汇总为综合 HTML 报告时
-```
-
-## 7. 简历筛选与评价
-
-```
-resume-screening-evaluation               四步法：解析 → 对标 → 评分 → 报告(Word+PPT)
-  → office-preview-qc
-```
-
-## 8. 短视频口播文案（抖音 / 视频号）
-
-```
-deai-promax                               去 AI 味，保真改写（必过）
-  → video-prompt-expert (?)               需要转成 AI 视频提示词时
-  → infimind-video-generation (?)         需要直接出片时
-  → 视频号爆款短视频拆解（付费版：全能）【零一数科·出品】  (?)  需要拆解对标爆款时
-```
-另有：`douyin-copy-extract__skillhub` 用于从分享链接提取原文（素材获取环节）。
-
-## 9. 公众号内容生产
-
-```
-wechat-topic-outline-planner (或 wechat-write)
-  → wechat-draft-writer (或 微信公众号写作工具)
-  → deai-promax (?)                       去 AI 味
-  → wechat-cover                          封面图方案
-  → wechat-article-publisher              排版并存入草稿箱
-```
-辅助：`wechat-title-generator`（标题）、`wechat-style-profiler`（风格定位）、`wechat-article-search`（找对标）。
-
-## 10. 企业站点 / 小程序定制（瑞哈希线）
-
-```
-ruihashi-web-miniapp                      六步法：品牌分析 → AI 信源报告 → 原型 → 提案PPT → 汇报视频 → 话术
-  → ruihashi-ops-audit (?)                上线后的 SEO 合规与内容优化诊断
-  → office-preview-qc
-```
-
-## 11. 研讨会 / 会议方案
-
-```
-formal-doc-dual-delivery
-  → ppt-generator (?)                     需要演示版
-  → office-preview-qc
-```
-另：`meeting-minutes-generator`（会议纪要）、`tencent-meeting-skill`（会议管理）、
-`emmx-mindmap-parser`（.emmx 脑图转方案）。
-
-## 12. 内部共创与行动落地
-
-```
-super-team-co-creation                    七步法：现状 → 影响因素 → 行动计划Excel → 风险 → 过程地图
-（客户咨询交付场景改用 wsp-seven-step-method）
-```
-
-## 13. 产品介绍视频 / 演示视频
-
-```
-infimind-video-analysis (?)               先拆解参考片
-  → video-prompt-expert                   写分镜提示词
-  → infimind-video-generation             出片
-```
+> ```bash
+> python scripts/verify_combos.py
+> ```
+>
+> 该脚本会检查本文件所有反引号技能名是否在本机索引里，发现幽灵技能直接报错。
 
 ---
 
 ## 使用纪律
 
-1. **本文件是参考，不是圣经。** 优先用第二步的匹配引擎实测打分；本文件的组合用于
-   "匹配结果离散、拿不准"时提供兜底判断。
-2. **带 `(?)` 的环节必须有明确触发条件才纳入链条**，不要无脑全上。
-3. **不同时调用同能力技能**（详见 `matching-rules.md` 第四节）。
-4. 新沉淀出的高频组合请写回 `data/`（由 `record_usage.py` 自动管理），
-   若某种组合反复验证有效且稳定，再考虑晋升到本文件。
+1. **本文件是兜底参考，不是圣经**：优先跑 `match_skills.py` / `dispatch.py` 实测打分；
+   只有在匹配结果离散、拿不准时才用这里的组合兜底。
+2. **带 `(?)` 的环节有明确触发条件才纳入**，不要无脑全上。
+3. **同能力只留一个**（详见 `matching-rules.md` 第四节）。
+4. **链条默认 ≤ 6 个**，少而准胜过多而杂。
+5. **质检不许跳**：任何交付链的最后一环必须是真实质检技能。
+
+---
+
+## 高频任务组合
+
+### 1. 正式文档 / 方案报告（Word）
+```text
+workbuddy-docx                    主力：专业 Word 创作与美化
+  → tdoc-orchestrator (?)         需要按写作/美化/转换三阶段编排时
+  → publisher-proofreading (?)    出版社级三审三校场景
+  → verify-before-claim           交付前落地校验（必过）
+```
+适用：项目建议书、可研报告、白皮书、制度文件。
+注意：形态判定为 `word`；不要再把 PPT 硬塞进同一条链，PPT 走第 2 条。
+
+### 2. 演示文稿 / 汇报（PPT）
+```text
+workbuddy-pptx                    主力：从主题/大纲/材料生成 .pptx
+  → design-router (?)             需要先判定设计风格路线时
+  → visual-taste (?)              用户说「做得好看点」时必上
+  → verify-before-claim           交付前校验
+```
+
+### 3. 行业研究 / 深度调研
+```text
+deep-research-pro                 主力：查找→判断→交付的检索闭环
+  → wechat-article-search (?)     需要公众号高质量信源时
+  → tavily-search (?)             需要英文/全球信源时
+  → report-composer               汇总成报告产物（md/html/docx）
+  → verify-before-claim           事实与链接核验
+```
+适用：行业报告、竞品分析、政策梳理、市场调研。
+
+### 4. 数据分析 / 报表
+```text
+data-query                        主力：对 CSV/JSON/Excel 直接跑 SQL
+  → workbuddy-sheetagent (?)      需要读取或编辑现有 xlsx 时
+  → intelligent-kanban (?)        需要交互式看板时
+  → report-composer               产出报告形态
+  → verify-before-claim           口径与数字核验
+```
+
+### 5. 微信小程序开发
+```text
+miniprogram-development           主力：开发/调试/预览/测试/发布全流程
+  → wechat-mp-change-acceptance   改动后逐条验证真的改对了
+  → wechat-mp-full-audit (?)      上线前四维全量体检
+  → wechat-mp-release-rollout (?) 提审与发版阶段
+```
+专家配合：任务含「团队协作/从0到1」时，先召唤 `wechat-mp-delivery` 专家团做拆解。
+
+### 6. Web 应用 / 站点
+```text
+web-development                   主力：前端工程规范
+  → ui-design-guide (?)           需要视觉方向时
+  → webapp-testing                浏览器实测（质检）
+  → verify-before-claim           交付前落地校验
+```
+
+### 7. 小程序/网页上线前体检
+```text
+wechat-mp-full-audit              主力：安全/Bug/功能/速度四维
+  → wechat-mp-change-acceptance   改动后销项验证
+  → verify-before-claim           结论落地校验
+```
+
+### 8. 学术论文 / 科研写作
+```text
+academic-paper-writing            主力：十维深挖→调研→大纲→成稿→质量门禁
+  → sci-paper-writing (?)         SCI 投稿场景改用这一支
+  → publisher-proofreading (?)   书稿/论文审校
+  → verify-before-claim           引用与事实核验
+```
+
+### 9. 技术图书 / 长文写作
+```text
+tech-book-writing                 主力：技术书一站式写作
+  → book-cover-design (?)         需要封面时
+  → content-distiller (?)         需要从笔记/课程蒸馏成书时
+  → publisher-proofreading        三审三校（必过）
+```
+
+### 10. 商业计划 / 融资评估
+```text
+master-bp-review                  主力：投资人视角审 BP
+  → startup-idea-evaluator (?)    早期项目/创意评估
+  → workbuddy-finance-skill (?)   涉及行情/财报/估值数据时
+  → discernment-nudge             结论前核查三问（必过）
+```
+**注意**：若用户已明确弃用某个评估技能，以记忆库为准，不要硬派。
+
+### 11. 技能 / 专家包运营
+```text
+expert-manager                    主力：专家包创建、修改、合规、打包
+  → skill-creator (?)             需要新建技能时
+  → self-improving-agent (?)      需要沉淀经验规则时
+  → verify-before-claim           校验+注册+打包落地核验
+```
+
+### 12. 图片 / 视觉资产
+```text
+miora-image-generation            主力：静态图片生成（含 prompt/尺寸/一致性）
+  → design-master (?)             需要先诊断视觉问题时
+  → buddy-image-processing (?)    需要去水印/增强/修复时
+  → visual-taste                  审美质检（必过）
+```
+
+### 13. 视频 / 动态内容
+```text
+miora-video-generation            主力：镜头、运动、时长、一致性
+  → design-router (?)             需要先定风格时
+  → visual-taste                  成片质检
+```
+
+### 14. 思维导图
+```text
+tencent-xmind                     主力：创建/编辑/读取 .xmind
+  → verify-before-claim           文件可打开性校验
+```
+
+---
+
+## 与专家配合的规则（新增）
+
+技能解决「怎么做」，专家解决「用什么视角做」。以下情况**先派专家，再走技能链**：
+
+| 任务特征 | 优先专家 | 接哪条技能链 |
+|---|---|---|
+| 团队协作 / 从0到1交付 | `wechat-mp-delivery`、`software-company`（Team 型） | 第 5 / 6 条 |
+| 专业判断 / 值不值 / 该不该 | 高置信 agent 专家（`experts` 市场） | 第 3 / 10 条 |
+| 深度研究多角色 | `gpt-researcher-team`（Team 型） | 第 3 条 |
+| 明确出件（Word/PPT/表格） | 不派专家 | 第 1 / 2 / 4 条 |
+
+**绝不硬凑**：专家匹配分低于 40 时，不派专家，直接走技能链。
+**只用免费**：专家描述命中「付费/会员/VIP 会员/需购买/收费/需 API Key」时不推荐。
+
+---
+
+## 如何喂养统计组合库
+
+每次任务收尾执行（`skills` 按实际调用顺序）：
+
+```bash
+python scripts/record_usage.py --task-type "任务类型" \
+  --forms word,ppt --skills "技能A,技能B,技能C" --success true
+```text
+
+同一任务类型相同链条重复 2 次会自动晋级到 `data/combo_library.md` 的「预置组合」。
+查看统计：`python scripts/record_usage.py --stats`

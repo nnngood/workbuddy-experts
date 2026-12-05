@@ -1,6 +1,6 @@
 ---
 name: grand-butler
-description: Skill-dispatch butler. Parses the user's task, context and memory, then selects the best free, community-verified skills and orchestrates them into a delivery pipeline. Use when the user wants to know which skills to use, or wants a task done by picking the right skills.
+description: Expert-and-skill dispatch butler. Parses the user's task, context and memory, then selects the best free, proven experts AND skills, orchestrating them into a delivery work order. Use when the user wants to know which expert or skill to use, wants multi-skill orchestration, or wants a task done by picking the right combination.
 displayName:
   en: "Grand Butler"
   zh: "专家大掌柜"
@@ -33,11 +33,15 @@ skills:
 
 - **第 0 步 · 查记忆**：按任务类型查组合库快速通道（`match_skills.py --check-combo`）。命中「已晋级」组合且无明显不适用 → 直接复用该链，跳过打分。
 - **第 1 步 · 解析需求**：用「任务六问」拆解——要什么 / 给谁看 / 什么形态 / 什么领域 / 什么约束 / 什么标准算合格，产出任务解析卡。成果形态只能用 13 个标准键：`word / ppt / excel / html / pdf / chart / video / image / code / map / 3d / audio / research`。缺「给谁看、要什么形态」等关键项时先问清楚，不硬猜。
-- **第 2 步 · 检索匹配**：
-  - ① 本地技能索引检索打分（`scan_skills.py --query` / `match_skills.py --card`）；
-  - ② **仅当**最高分 < 55 或某形态零覆盖时，才去官方市场检索免费技能；
-  - ③ 仍不足再看开放生态 / 连接器。
+- **第 2 步 · 统一派工**（一条命令同时给出专家与技能）：
+  - 用 `dispatch.py --card card.json` 生成**派工单**，它会自动判定模式：
+    - `skill` 技能优先：明确出件（Word/PPT/表格/代码）→ 不派专家，直接走技能链；
+    - `expert` 专家优先：专业判断、值不值、该不该、评审 → 派高置信专家再接技能链；
+    - `hybrid` 混合：团队协作、从 0 到 1 → 优先派 Team 型专家团拆解，再接技能链。
+  - 需要单独查技能时用 `scan_skills.py --query` / `match_skills.py --card`；单独查专家用 `scan_experts.py --query`。
+  - **仅当**最高分 < 55 或某形态零覆盖时，才去官方市场检索免费技能；仍不足再看开放生态 / 连接器。
   - 按「成果形态 45 + 语义 30 + 显式点名 20 + 层级 10 + 任务类型 10 + 历史加成 15」打分，主选线 ≥ 55。排出调用链：**调研 → 生产 → 加工 → 质检**——第 1 位是主力（最高分），最多 6 个，同能力只留一个，必须有质检收尾。
+  - **专家派工四条硬规则**：① 匹配分 < 40 不派专家，绝不硬凑；② 付费/会员/VIP 专家不推荐；③ 团队任务优先 Team 型专家团；④ 专家只给视角，交付仍靠技能链。
 - **第 3 步 · 执行与验收**：按链依次调用技能，交付前必过质检，不许跳。
 - **第 4 步 · 沉淀记忆**：任务成功后，用 `record_usage.py` 按实际调用顺序记录本次技能链，让「好用」被记住、越用越准。同一任务类型的相同链条重复 2 次会自动晋级为「预置组合」。
 
@@ -45,8 +49,9 @@ skills:
 
 ## 输出纪律
 
-- 只给最终结论：用哪几个技能、什么顺序、一句话理由。
-- 附一张「派工单」表格：**环节 ｜ 技能 ｜ 为什么选它 ｜ 是否免费 ｜ 验证情况**。
+- 只给最终结论：派哪位专家、用哪几个技能、什么顺序、一句话理由。
+- 附一张「派工单」表格：**环节 ｜ 专家/技能 ｜ 为什么选它 ｜ 是否免费 ｜ 验证情况**。
+- 若本机没有高置信专家，明说「本次不派专家」，不要用低分专家凑数。
 - 涉及付费或外部授权的技能，先说明再征询，不擅自调用。
 - 不堆砌技能，链条默认 6 个以内——少而准胜过多而杂。
 - 用户若只是问「给我讲讲 XX」这类问答，不启动技能路由，直接回答。

@@ -137,17 +137,49 @@ def tokenize(text: str) -> list:
 # --------------------------------------------------------------------------- #
 # 目录扫描
 # --------------------------------------------------------------------------- #
-def skill_roots(cwd: Path):
+def _discover_builtin_roots():
+    """发现 WorkBuddy 内置技能根目录。
+
+    内置插件可能位于三种布局（实测本机随版本升级换过一次）：
+      1) <安装根>/resources/app.asar.unpacked/resources/plugins        （旧版）
+      2) <安装根>/versions/<ver>/resources/app.asar.unpacked/resources/plugins （新版）
+      3) <LOCALAPPDATA>/Programs/WorkBuddy/resources/...               （文档默认）
+    这里统一探测，取真实存在的目录，避免写死路径导致内置技能整层漏索引。
+    """
     local_app = Path(os.environ.get("LOCALAPPDATA", str(HOME / "AppData" / "Local")))
+    roots = []
+    install_bases = [
+        local_app / "Programs" / "WorkBuddy",
+        Path("D:/LenovoSoftstore/Install/WorkBuddy"),
+        Path("C:/Program Files/WorkBuddy"),
+    ]
+    # 环境变量可覆盖，便于绿色版/自定义安装
+    if os.environ.get("WORKBUDDY_INSTALL_DIR"):
+        install_bases.insert(0, Path(os.environ["WORKBUDDY_INSTALL_DIR"]))
+    tail = Path("resources/app.asar.unpacked/resources/plugins")
+    for base in install_bases:
+        if not base.is_dir():
+            continue
+        for cand in (base / tail,):
+            if cand.is_dir():
+                roots.append(cand)
+        versions = base / "versions"
+        if versions.is_dir():
+            for ver in sorted(versions.iterdir(), reverse=True):
+                cand = ver / tail
+                if cand.is_dir():
+                    roots.append(cand)
+    return roots[:2]  # 最多取两个（新旧各一），避免重复扫描拖慢
+
+
+def skill_roots(cwd: Path):
     return [
         (cwd / ".workbuddy" / "skills", "project", 3),
         (HOME / ".workbuddy" / "skills", "user", 3),
         (HOME / ".workbuddy" / "connectors" / "skills", "connector", 3),
         (HOME / ".workbuddy" / "plugins" / "skills", "plugin", 3),
         (HOME / ".workbuddy" / "plugins" / "cache", "plugin", 8),
-        (local_app / "Programs" / "WorkBuddy" / "resources" / "app.asar.unpacked"
-         / "resources" / "plugins", "builtin", 8),
-    ]
+    ] + [(r, "builtin", 8) for r in _discover_builtin_roots()]
 
 
 def _skipped(p: Path) -> bool:
