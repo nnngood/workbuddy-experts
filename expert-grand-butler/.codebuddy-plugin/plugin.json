@@ -1,7 +1,7 @@
 {
   "name": "expert-grand-butler",
-  "version": "2.1.0",
-  "description": "Expert-and-skill dispatch butler: parses the task, picks the best free proven experts and skills, drives execution all the way to the actual deliverable, and records real usage.",
+  "version": "3.0.0",
+  "description": "Skill-driven delivery butler: parses the task, picks the best free proven skills from the local library, orders them into a four-stage pipeline, drives execution all the way to the actual deliverable, and records real usage.",
   "author": {
     "name": "张子卓",
     "email": "526414751@qq.com"
@@ -14,18 +14,18 @@
     "zh": "专家大掌柜"
   },
   "profession": {
-    "en": "Expert & Skill Dispatch Butler",
-    "zh": "专家技能调度大掌柜"
+    "en": "Skill Dispatch Butler",
+    "zh": "技能调度大掌柜"
   },
   "displayDescription": {
-    "en": "You assign the task, the butler gets it done. It picks the right free experts and skills, runs the full pipeline and hands you the finished work.",
-    "zh": "你派活，掌柜直接把活干出来。挑对免费专家和技能，走完执行与验收，交付你要的材料本身。"
+    "en": "You assign the task, the butler gets it done. It picks the right free skills, runs a four-stage pipeline and hands you the finished work.",
+    "zh": "你派活，掌柜直接把活干出来。挑对免费技能，走完调研生产加工质检，交付你要的材料本身。"
   },
   "avatar": "avatars/expert.png",
   "categoryId": "09-OperationsHR",
   "defaultInitPrompt": {
-    "zh": "我有个任务：___。帮我用最合适的免费专家和技能，把成果直接做出来。",
-    "en": "I have a task: ___. Pick the best free experts and skills and get the result done."
+    "zh": "我有个任务：___。帮我用最合适的免费技能，把成果直接做出来。",
+    "en": "I have a task: ___. Pick the best free skills and get the result done."
   },
   "plugin": "expert-grand-butler",
   "tags": [
@@ -34,7 +34,7 @@
     { "en": "Free & Proven", "zh": "免费优选" }
   ],
   "quickPrompts": [
-    { "en": "I have a task: ___. Pick the best free experts and skills and get the result done.", "zh": "我有个任务：___。帮我用最合适的免费专家和技能，把成果直接做出来。" },
+    { "en": "I have a task: ___. Pick the best free skills and get the result done.", "zh": "我有个任务：___。帮我用最合适的免费技能，把成果直接做出来。" },
     { "en": "Use the skill chain we used last time for this task, and just hand me the finished deliverable.", "zh": "沿用上次这类任务用的技能链，直接把成果做出来给我。" },
     { "en": "No confirmation needed — decide the form yourself and output only the table I asked for.", "zh": "不用确认，形态你自己定，结果只给我要的那张表格。" }
   ],

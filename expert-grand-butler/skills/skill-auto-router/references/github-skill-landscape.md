@@ -1,8 +1,9 @@
 # GitHub 智能体技能生态盘点（2026-12-06）
 
-> 用途：当本机技能库与专家市场都覆盖不了某任务时，按本文件的「外部候选清单」定向检索，
+> 用途：当本机技能库覆盖不了某任务时，按本文件的「外部候选清单」定向检索，
 > 而不是漫无目的地全网搜。本文件只记录**方向与入口**，安装任何外部技能前仍须遵守两条铁律：
 > **免费优先**、**先验证再安装**（逐字读 SKILL.md、确认无付费/外链依赖、确认来源可信）。
+> v3.0 起本调度器**只调度技能、不调度专家**，外检的目的也是补技能，不是找专家。
 
 ---
 
@@ -10,12 +11,12 @@
 
 | 层 | 数量 | 说明 |
 |---|---|---|
-| 用户级技能 | 121 | `~/.workbuddy/skills/`，含 CloudBase 全家桶、微信小程序、文档写作等 |
-| 插件级技能 | 526 原始 → 254 去重 | `~/.workbuddy/plugins/cache/` |
-| 内置级技能 | 69（去重后 4 个独有） | 随 WorkBuddy 版本安装，路径含 `versions/<ver>/` |
-| **技能合计** | **356 去重** | `data/skill_index.json` |
-| 专家市场条目 | 2451 原始 → 2441 去重 | 6 个市场；其中 agent 2436 / team 5 |
-| **专家合计** | **2441** | `data/expert_index.json` |
+| 用户级技能 | 98 | `~/.workbuddy/skills/`，含 CloudBase 全家桶、微信小程序、文档写作等 |
+| 插件级技能 | 254 去重 | `~/.workbuddy/plugins/cache/` |
+| 内置级技能 | 4 独有（69 原始，其余被上层同名去重） | 随 WorkBuddy 版本安装，路径含 `versions/<ver>/` |
+| **技能合计** | **356 去重** | `data/skill_index.json`（v3.0 实测：用户 98 / 插件 254 / 内置独有 4） |
+
+> v3.0 移除专家索引与专家调度：agent 型专家无法调用其他专家，这条路已彻底关闭。
 
 ---
 
@@ -32,7 +33,19 @@
 
 ## 三、本机相对薄弱、值得从 GitHub 补的方向
 
-按「与用户业务相关度 × 本机缺口」排序：
+按「与用户业务相关度 × 本机缺口」排序。2026-12-06 二次检索到 HotSkills 每日榜（hotskillsdev/awesome-agent-skills，追踪 4.9k 技能仓库，按真实增长排名），以下为当期新星方向：
+
+| 当期新星（2026-12-04 榜） | stars / 7日增长 | 补什么 |
+|---|---|---|
+| `DeadInternetStudios/100x-engineer-skill` | 4k / +634% | 把提示词转成形式化验证的生产级代码 |
+| `erkamyaman/unslop-anything` | 2.7k / +481% | 识别并修复 AI 味/模板感的 UI/UX |
+| `xikhar/papercraft` | 2.8k / +202% | 游戏、互动场景、动画、视频生成 |
+| `dickwu/apple-design-skill` | 5.3k / +35% | 按 Apple HIG 审查改进 iOS/macOS UI |
+| `elementalsouls/Claude-BugHunter` | 34.5k / +35% | 85 个 bug  hunting 技能 + 16 命令 |
+
+高星常青仓库（仅登记，安装前仍需过准入检查）：`mattpocock/skills` (338k)、`obra/superpowers` (332k，TDD 开发方法论)、`affaan-m/ECC` (182k，28 agents + 119 skills)、`anthropics/skills` (官方)、`pbakaus/impeccable` (27.6k，前端设计)。
+
+按与用户业务相关度排序的本机缺口：
 
 | 优先级 | 方向 | 代表仓库（ stars 为 2026-12-06 检索值） | 补什么 |
 |---|---|---|---|

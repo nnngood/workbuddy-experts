@@ -19,6 +19,7 @@
 
 1. **本文件是兜底参考，不是圣经**：优先跑 `match_skills.py` / `dispatch.py` 实测打分；
    只有在匹配结果离散、拿不准时才用这里的组合兜底。
+   **本调度只含技能，不含专家**——agent 型专家无法调用其他专家，专业判断也用技能链完成。
 2. **带 `(?)` 的环节有明确触发条件才纳入**，不要无脑全上。
 3. **同能力只留一个**：这是**同一阶段内**去重，不是删阶段（详见 `matching-rules.md` 第四节）。
 4. **四阶段必须覆盖**：调研 → 生产 → 加工 → 质检，一个技能可覆盖多阶段；
@@ -75,7 +76,7 @@ miniprogram-development           主力：开发/调试/预览/测试/发布全
   → wechat-mp-full-audit (?)      上线前四维全量体检
   → wechat-mp-release-rollout (?) 提审与发版阶段
 ```
-专家配合：任务含「团队协作/从0到1」时，先召唤 `wechat-mp-delivery` 专家团做拆解。
+任务含「团队协作/从0到1」时：用 `miniprogram-dev-pipeline` 做阶段拆解，全程技能链，不派专家。
 
 ### 6. Web 应用 / 站点
 ```text
@@ -117,13 +118,13 @@ master-bp-review                  主力：投资人视角审 BP
 ```
 **注意**：若用户已明确弃用某个评估技能，以记忆库为准，不要硬派。
 
-### 11. 技能 / 专家包运营
+### 11. 技能运营 / 新建技能
 ```text
-expert-manager                    主力：专家包创建、修改、合规、打包
-  → skill-creator (?)             需要新建技能时
+skill-creator                     主力：新建或改造技能
   → self-improving-agent (?)      需要沉淀经验规则时
-  → verify-before-claim           校验+注册+打包落地核验
+  → verify-before-claim           校验落地核验
 ```
+（如需创建/打包专家包，那是 `expert-manager` 的职责，属于"造专家"而非"调度专家"，不在本链路内。）
 
 ### 12. 图片 / 视觉资产
 ```text
@@ -148,19 +149,19 @@ tencent-xmind                     主力：创建/编辑/读取 .xmind
 
 ---
 
-## 与专家配合的规则（新增）
+## 专业判断类任务怎么走（v3.0：纯技能）
 
-技能解决「怎么做」，专家解决「用什么视角做」。以下情况**先派专家，再走技能链**：
+agent 型专家无法调用其他专家，专业判断类任务也**用技能链完成**，不"找专家来判"：
 
-| 任务特征 | 优先专家 | 接哪条技能链 |
-|---|---|---|
-| 团队协作 / 从0到1交付 | `wechat-mp-delivery`、`software-company`（Team 型） | 第 5 / 6 条 |
-| 专业判断 / 值不值 / 该不该 | 高置信 agent 专家（`experts` 市场） | 第 3 / 10 条 |
-| 深度研究多角色 | `gpt-researcher-team`（Team 型） | 第 3 条 |
-| 明确出件（Word/PPT/表格） | 不派专家 | 第 1 / 2 / 4 条 |
+| 任务特征 | 技能链（调研 → 生产 → 质检） |
+|---|---|
+| 团队协作 / 从0到1交付 | `miniprogram-dev-pipeline` 拆解 → 开发技能 → `wechat-mp-change-acceptance` 验收 |
+| 值不值 / 该不该 / 融资评估 | `deep-research-pro` 调研 → `workbuddy-finance-skill` / `master-bp-review` 分析 → `discernment-nudge` 核查 |
+| 深度研究 | `deep-research-pro` → `report-composer` → `verify-before-claim`（第 3 条） |
+| 明确出件（Word/PPT/表格） | 直接走第 1 / 2 / 4 条 |
 
-**绝不硬凑**：专家匹配分低于 40 时，不派专家，直接走技能链。
-**只用免费**：专家描述命中「付费/会员/VIP 会员/需购买/收费/需 API Key」时不推荐。
+**形态判定提醒**：判断类任务形态判 `research`，不判 `html`——判错会让建站技能靠形态词虚高挤掉对口技能。
+**绝不硬凑**：技能匹配分过低时不硬塞，用最接近的承担并内部标注缺口。
 
 ---
 
