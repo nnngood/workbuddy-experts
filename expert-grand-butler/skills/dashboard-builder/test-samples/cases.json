@@ -1,0 +1,29 @@
+{
+  "tag": "dashboard-builder v1.0.0 · 真实运行输出",
+  "setup": [
+    "rm -rf /tmp/db_demo && python3 test-samples/make_samples.py /tmp/db_demo"
+  ],
+  "cases": [
+    {
+      "title": "销售看板结构方案",
+      "out": "screenshot-1-sales.png",
+      "commands": [
+        ["--topic", "各区域销售业绩看板"]
+      ]
+    },
+    {
+      "title": "流量看板结构方案",
+      "out": "screenshot-2-traffic.png",
+      "commands": [
+        ["--topic", "App 访问流量与转化漏斗"]
+      ]
+    },
+    {
+      "title": "财务看板结构方案",
+      "out": "screenshot-3-finance.png",
+      "commands": [
+        ["--topic", "部门成本费用利润看板"]
+      ]
+    }
+  ]
+}

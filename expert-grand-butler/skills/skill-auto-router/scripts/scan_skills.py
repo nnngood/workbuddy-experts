@@ -172,6 +172,43 @@ def _discover_builtin_roots():
     return roots[:2]  # 最多取两个（新旧各一），避免重复扫描拖慢
 
 
+def _plugin_pkg_bases():
+    """枚举大掌柜专家包的所有可能落点（开发包 / 安装包，含版本目录）。
+
+    实测：安装后的包在 cache/my-experts/expert-grand-butler/1.0.0/（带版本目录），
+    开发包在 marketplaces/.../expert-grand-butler/（无版本目录）。
+    只写死无版本路径 → 干净机器安装后一个都扫不到（P0）。因此动态展开版本子目录。
+    """
+    wb = HOME / ".workbuddy"
+    candidates = [
+        wb / "plugins" / "marketplaces" / "my-experts" / "plugins" / "expert-grand-butler",
+        wb / "plugins" / "marketplaces" / "experts" / "plugins" / "expert-grand-butler",
+        wb / "plugins" / "cache" / "my-experts" / "expert-grand-butler",
+        wb / "plugins" / "cache" / "experts" / "expert-grand-butler",
+    ]
+    bases = []
+    for base in candidates:
+        if not base.is_dir():
+            continue
+        # 开发包：.codebuddy-plugin 直接在 base 下
+        if (base / ".codebuddy-plugin").is_dir():
+            bases.append(base)
+        # 安装包：版本子目录里（1.0.0 / 2.1.0 ...），动态枚举不写死版本号
+        try:
+            for ver in sorted(base.iterdir(), reverse=True):
+                if ver.is_dir() and (ver / ".codebuddy-plugin").is_dir():
+                    bases.append(ver)
+        except OSError:
+            pass
+    return bases
+
+
+def _bundled_roots():
+    """专家包内随包技能目录（v6.0），走动态发现，兼容开发包与版本化安装包。"""
+    return [(base / "skills", "plugin", 3)
+            for base in _plugin_pkg_bases() if (base / "skills").is_dir()]
+
+
 def skill_roots(cwd: Path):
     return [
         (cwd / ".workbuddy" / "skills", "project", 3),
@@ -179,7 +216,7 @@ def skill_roots(cwd: Path):
         (HOME / ".workbuddy" / "connectors" / "skills", "connector", 3),
         (HOME / ".workbuddy" / "plugins" / "skills", "plugin", 3),
         (HOME / ".workbuddy" / "plugins" / "cache", "plugin", 8),
-    ] + [(r, "builtin", 8) for r in _discover_builtin_roots()]
+    ] + _bundled_roots() + [(r, "builtin", 8) for r in _discover_builtin_roots()]
 
 
 def _skipped(p: Path) -> bool:

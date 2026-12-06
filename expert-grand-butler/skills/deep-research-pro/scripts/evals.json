@@ -1,0 +1,271 @@
+{
+  "schema_version": "1.1",
+  "skill": "deep-research",
+  "purpose": "A 维（触发可辨）的机器可验证证据：15 条 = 正例 11（覆盖用户真实说法）+ 负例 4（显式排除易混淆请求）。改 description 删掉任一条口令牌，这里立刻变红。",
+  "how_to_run": "直调 run_evals.py（**唯一可用命令**）：<python解释器> \"<skill-designer 包内 scripts/run_evals.py>\" <skill目录> [--json]。路径视本机安装位置而定，请勿照抄他人绝对路径。",
+  "how_to_run_warning": "`sd_cli evals <目录>` 这条命令不存在（实测 unrecognized arguments，exit 2）；`sd_cli evals` 只会跑 skill-designer 自身。",
+  "why_here": "run_evals.py 硬判 <skill>/scripts/evals.json（无别处回退），放在包根会让这条回归命令找不到用例，故本文件放 scripts/ 下。",
+  "assertion_caveat": "⚠️ 15/15 全绿不等于真实触发准确率——本用例集存在**自指期望**：P01-P04 是 description 触发示例的整句原文，P05-P08 是其子串，跑通只证明「文案内部一致」，不证明用户真会这么说。P09-P11 是补的**非原文真实口语**，它们的断言强度同样只到「意图词被覆盖」这一层（run_evals 只做子串命中，不做语义匹配）。真正的触发准确率须由 skill-tester 在宿主里实跑触发测试得到，不由本文件自证。",
+  "assertion_rules": [
+    "正例：match 片段必须能在 description 中找到 —— 证明这个说法被正式覆盖",
+    "负例：match 片段必须出现在 description 的 Do NOT use for 排除区 —— 证明这个说法被显式排除",
+    "冲突检测：正例的 match 不得落在排除区、负例的 match 不得落在正例区 —— 防同词正负打架",
+    "自指声明：见 assertion_caveat，勿把本集合的全绿读作真实触发准确率"
+  ],
+  "cases": [
+    {
+      "id": "P01",
+      "prompt": "盘点最近 7 天新入库资料",
+      "expected_skill": "deep-research",
+      "should_trigger": true,
+      "source": "description",
+      "match": [
+        "盘点最近 7 天新入库资料"
+      ],
+      "why": "一等触发示例原文：盘点归集类高频开口",
+      "tags": [
+        "正例",
+        "盘点",
+        "中文",
+        "自指-整句原文"
+      ]
+    },
+    {
+      "id": "P02",
+      "prompt": "对比 A 指南和 B 共识的异同",
+      "expected_skill": "deep-research",
+      "should_trigger": true,
+      "source": "description",
+      "match": [
+        "对比 A 指南和 B 共识的异同"
+      ],
+      "why": "一等触发示例原文：跨文档对比，会启用口径与来源进阶模块",
+      "tags": [
+        "正例",
+        "对比",
+        "中文",
+        "自指-整句原文"
+      ]
+    },
+    {
+      "id": "P03",
+      "prompt": "查一下错误码 X 出现在哪些文件",
+      "expected_skill": "deep-research",
+      "should_trigger": true,
+      "source": "description",
+      "match": [
+        "查一下错误码 X 出现在哪些文件"
+      ],
+      "why": "一等触发示例原文：精确标识定位，走关键词精确匹配",
+      "tags": [
+        "正例",
+        "精确定位",
+        "中文",
+        "自指-整句原文"
+      ]
+    },
+    {
+      "id": "P04",
+      "prompt": "翻一下上次聊过的讨论",
+      "expected_skill": "deep-research",
+      "should_trigger": true,
+      "source": "description",
+      "match": [
+        "翻一下上次聊过的讨论"
+      ],
+      "why": "一等触发示例原文：命中历史对话信号词，纳入 conversation_search",
+      "tags": [
+        "正例",
+        "历史对话",
+        "中文",
+        "自指-整句原文"
+      ]
+    },
+    {
+      "id": "P05",
+      "prompt": "把最近一个月的资料按主题列个清单",
+      "expected_skill": "deep-research",
+      "should_trigger": true,
+      "source": "description",
+      "match": [
+        "盘点、归纳",
+        "在资料里查找并汇总成结论"
+      ],
+      "why": "用户没说搜索二字，但任务是「在资料里查找并汇总」——这正是本 skill 的定义域",
+      "tags": [
+        "正例",
+        "无关键词",
+        "中文",
+        "自指-子串"
+      ]
+    },
+    {
+      "id": "P06",
+      "prompt": "帮我把库里的资料搜索、盘点、归纳一遍",
+      "expected_skill": "deep-research",
+      "should_trigger": true,
+      "source": "description",
+      "match": [
+        "搜索、盘点、归纳"
+      ],
+      "why": "description WHEN 区原句片段，多任务同时命中",
+      "tags": [
+        "正例",
+        "三任务并列",
+        "中文",
+        "自指-子串"
+      ]
+    },
+    {
+      "id": "P07",
+      "prompt": "追查一下这个毛利率指标在哪些报告里出现过",
+      "expected_skill": "deep-research",
+      "should_trigger": true,
+      "source": "description",
+      "match": [
+        "追查某指标或错误码出现在哪"
+      ],
+      "why": "指标追查类：先实体消歧再按目录全文定位",
+      "tags": [
+        "正例",
+        "指标追查",
+        "中文",
+        "自指-子串"
+      ]
+    },
+    {
+      "id": "P08",
+      "prompt": "先按库里的资料总结要点，再结合公开信息做分析",
+      "expected_skill": "deep-research",
+      "should_trigger": true,
+      "source": "description",
+      "match": [
+        "结合公开信息做分析"
+      ],
+      "why": "内部 + 外部双源任务，会进外部检索子流 E1-E5",
+      "tags": [
+        "正例",
+        "结合外部",
+        "中文",
+        "自指-子串"
+      ]
+    },
+    {
+      "id": "P09",
+      "prompt": "帮我捞一下知识库里跟向量检索有关的笔记，最后列个清单给我",
+      "expected_skill": "deep-research",
+      "should_trigger": true,
+      "source": "description",
+      "match": [
+        "在资料里查找并汇总成结论",
+        "盘点"
+      ],
+      "why": "非原文真实口语：用户不会照抄文案，只会说「捞一下…列个清单」",
+      "tags": [
+        "正例",
+        "真实口语",
+        "中文",
+        "非原文"
+      ]
+    },
+    {
+      "id": "P10",
+      "prompt": "上次我们聊过的那个改造方案，你去翻翻记录里还有没有补充",
+      "expected_skill": "deep-research",
+      "should_trigger": true,
+      "source": "description",
+      "match": [
+        "历史对话",
+        "翻一下上次聊过的讨论"
+      ],
+      "why": "非原文真实口语：只说「上次聊过」「翻翻记录」，是否纳入历史对话检索全靠这一段被覆盖",
+      "tags": [
+        "正例",
+        "真实口语",
+        "历史对话",
+        "非原文"
+      ]
+    },
+    {
+      "id": "P11",
+      "prompt": "这两份文档说的到底差在哪？给我列个对照",
+      "expected_skill": "deep-research",
+      "should_trigger": true,
+      "source": "description",
+      "match": [
+        "对比多份文档"
+      ],
+      "why": "非原文真实口语：用户说「差在哪」不说「对比异同」",
+      "tags": [
+        "正例",
+        "真实口语",
+        "中文",
+        "非原文"
+      ]
+    },
+    {
+      "id": "N01",
+      "prompt": "读一下这份文件里第 3 节说了什么",
+      "expected_skill": "deep-research",
+      "should_trigger": false,
+      "source": "description",
+      "match": [
+        "单文件直接读取"
+      ],
+      "why": "负例：单文件直读无检索环节，加载本 skill 反而浪费",
+      "tags": [
+        "负例",
+        "单文件直读",
+        "中文"
+      ]
+    },
+    {
+      "id": "N02",
+      "prompt": "给我解释一下什么是向量数据库",
+      "expected_skill": "deep-research",
+      "should_trigger": false,
+      "source": "description",
+      "match": [
+        "无需检索的纯问答"
+      ],
+      "why": "负例：无需检索的纯问答，AI 直接答即可",
+      "tags": [
+        "负例",
+        "纯问答",
+        "中文"
+      ]
+    },
+    {
+      "id": "N03",
+      "prompt": "这份提纲帮我深化成一份完整报告",
+      "expected_skill": "deep-research",
+      "should_trigger": false,
+      "source": "description",
+      "match": [
+        "提纲深化成文"
+      ],
+      "why": "负例：输入是提纲、任务是成文，属提纲成文类能力，不在本 skill 定义域",
+      "tags": [
+        "负例",
+        "提纲成文",
+        "中文"
+      ]
+    },
+    {
+      "id": "N04",
+      "prompt": "帮我做一份端到端的多智能体调研报告",
+      "expected_skill": "deep-research",
+      "should_trigger": false,
+      "source": "description",
+      "match": [
+        "端到端多智能体研究"
+      ],
+      "why": "负例：需自主立项与并行调研，超出「资料检索闭环」边界",
+      "tags": [
+        "负例",
+        "端到端研究",
+        "中文"
+      ]
+    }
+  ]
+}

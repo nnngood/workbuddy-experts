@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>深度检索报告 · {主题}</title>
+<style>
+:root{
+  /* 主色 60% —— 暖白底，安静基调 */
+  --bg:#faf9f7;
+  --card:#ffffff;
+  --card-soft:#fbfaf8;
+  /* 辅色 30% —— 深灰文字 + 极浅暖灰分割 */
+  --ink:#2b2f36;
+  --ink-2:#6b7280;
+  --line:#eceae6;
+  /* 点睛 10% —— 黛青(内/主强调) / 珊瑚橙(外/关键数据) / 中性灰(未覆盖·历史) */
+  --accent:#2f4858;
+  --accent-deep:#1f3a5f;
+  --point:#d9684a;
+  --muted:#9aa0a6;
+  /* 三字体体系：展示(宋) / 阅读(黑) / 数据(等宽) */
+  --serif:"Noto Serif SC","Source Han Serif SC",serif;
+  --sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  --mono:"Inter","JetBrains Mono",monospace;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family:var(--sans);
+  background:var(--bg);
+  color:var(--ink);
+  padding:40px 32px;
+  line-height:1.7;
+}
+.report {
+  max-width:820px;
+  margin:0 auto;
+  background:var(--card);
+  border-radius:12px;
+  box-shadow:0 2px 16px rgba(43,47,54,.05);
+  overflow:hidden;
+}
+/* header —— 暖白底 + 黛青点睛条，去渐变 */
+.header {
+  background:var(--card);
+  border-top:4px solid var(--accent);
+  border-bottom:1px solid var(--line);
+  color:var(--ink);
+  padding:32px;
+}
+.header .kicker { font-family:var(--sans); font-size:13px; color:var(--muted); letter-spacing:1px; }
+.header h1 { font-family:var(--serif); font-size:22px; color:var(--accent); margin:8px 0 16px; font-weight:700; }
+.meta { display:flex; flex-wrap:wrap; gap:8px 20px; font-size:13px; color:var(--ink-2); }
+.meta b { font-weight:600; color:var(--ink); }
+.chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+.chip { background:#f1efea; padding:4px 12px; border-radius:999px; font-size:12px; color:var(--ink-2); }
+/* body */
+.body { padding:32px 32px 24px; }
+h2 {
+  font-family:var(--serif);
+  font-size:18px; color:var(--accent); margin:32px 0 16px;
+  display:flex; align-items:center; gap:8px;
+}
+h2::before { content:""; width:4px; height:18px; background:var(--accent); border-radius:2px; }
+/* conclusion cards */
+.grid { display:grid; grid-template-columns:1fr; gap:16px; }
+.card {
+  display:flex; gap:14px; align-items:flex-start;
+  background:var(--card-soft); border:1px solid var(--line); border-radius:10px;
+  padding:16px 20px; border-left:4px solid var(--muted);
+}
+.card .num { font-family:var(--mono); font-weight:700; color:var(--muted); font-size:14px; min-width:22px; }
+.card .txt { flex:1; font-size:14px; }
+.card.s-in { border-left-color:var(--accent); }
+.card.s-out { border-left-color:var(--point); }
+.card.s-both { border-left-color:var(--accent-deep); }
+.card.s-gap { border-left-color:var(--muted); }
+.badge {
+  display:inline-block; font-family:var(--sans); font-size:11px; font-weight:600;
+  padding:2px 8px; border-radius:999px; margin-right:6px; vertical-align:1px;
+}
+.b-in { background:#e7ecf0; color:#2f4858; }
+.b-out { background:#fbe9e3; color:#c0533a; }
+.b-both { background:#e3e9f0; color:#1f3a5f; }
+.b-gap { background:#f1efea; color:#6b7280; }
+/* table */
+table { width:100%; border-collapse:collapse; font-size:13px; margin-top:8px; }
+th { background:#f3f1ec; text-align:left; padding:10px; font-weight:600; color:var(--ink-2); }
+td { padding:10px; border-bottom:1px solid var(--line); vertical-align:top; }
+tr:last-child td { border-bottom:none; }
+/* source lists */
+.src-block { background:var(--card-soft); border:1px solid var(--line); border-radius:10px; padding:16px 20px; margin-top:16px; font-size:13px; }
+.src-block h4 { font-family:var(--sans); font-size:13px; margin-bottom:8px; color:var(--ink); }
+.src-block ul { list-style:none; }
+.src-block li { padding:4px 0; }
+.src-block .dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:8px; }
+.dot-in { background:var(--accent); } .dot-out { background:var(--point); } .dot-his { background:var(--accent); }
+code { font-family:var(--mono); background:#f3f1ec; padding:1px 5px; border-radius:4px; font-size:12px; color:var(--ink); }
+/* footer */
+.footer { background:var(--card-soft); border-top:1px solid var(--line); padding:20px 32px 24px; font-size:12px; color:var(--muted); }
+.disclaimer { font-style:italic; color:var(--ink-2); margin-top:6px; }
+/* print */
+@media print { body{background:#fff;padding:0} .report{box-shadow:none;border-radius:0} }
+</style>
+</head>
+<body>
+<div class="report">
+  <div class="header">
+    <div class="kicker">深度检索报告 · DEEP-RESEARCH</div>
+    <h1>{主题}</h1>
+    <div class="meta">
+      <span><b>范围</b>：{范围描述}</span>
+      <span><b>来源</b>：内部 {N} · 外部 {M}</span>
+      <span><b>日期</b>：{YYYY-MM-DD}</span>
+    </div>
+    <div class="chips">
+      <!-- 未使用外部信息时省略"→ 联网"步骤 -->
+      <span class="chip">检索路径：{导航 → 实体消歧 → 双链 → 关键词 → 联网}</span>
+      <span class="chip">检索模式：{语义 + 关键词}</span>
+      <span class="chip">查询改写：{无 / 规范化 / Multi-Query / Step-back / HyDE}</span>
+    </div>
+  </div>
+
+  <div class="body">
+    <h2>核心结论</h2>
+    <div class="grid">
+      <div class="card s-in">
+        <div class="num">1</div>
+        <div class="txt"><span class="badge b-in">内</span><b>{结论标题}</b>：{结论内容}。</div>
+      </div>
+      <div class="card s-both">
+        <div class="num">2</div>
+        <div class="txt"><span class="badge b-both">内+外</span><b>{结论标题}</b>：{结论内容}。</div>
+      </div>
+      <div class="card s-out">
+        <div class="num">3</div>
+        <div class="txt"><span class="badge b-out">外</span><b>{结论标题}</b>：{结论内容}。</div>
+      </div>
+      <div class="card s-gap">
+        <div class="num">4</div>
+        <div class="txt"><span class="badge b-gap">⚠ 未覆盖</span><b>{缺口主题}</b>：{当前资料未覆盖，建议……}。</div>
+      </div>
+    </div>
+
+    <h2>关键要点</h2>
+    <div class="src-block">
+      <ul>
+        <li>{可行动洞察 1}</li>
+        <li>{可行动洞察 2}</li>
+        <li>{可行动洞察 3}</li>
+      </ul>
+    </div>
+
+    <h2>证据清单</h2>
+    <table>
+      <!-- 未启用「口径与来源」进阶模块时，删除本"口径"列（此表头 + 下方各行的 <td>{口径}</td>） -->
+      <tr><th>#</th><th>结论摘要</th><th>支撑</th><th>口径</th><th>来源</th></tr>
+      <tr><td>1</td><td>{结论摘要}</td><td><span class="badge b-in">内</span></td><td>{口径}</td><td>[[文件A]]</td></tr>
+      <tr><td>2</td><td>{结论摘要}</td><td><span class="badge b-both">内+外</span></td><td>{口径}</td><td>[[文件B]] + URL</td></tr>
+      <tr><td>3</td><td>{结论摘要}</td><td><span class="badge b-out">外</span></td><td>{口径}</td><td>https://…</td></tr>
+      <tr><td>4</td><td>{结论摘要}</td><td><span class="badge b-gap">⚠</span></td><td>—</td><td>当前资料未覆盖</td></tr>
+    </table>
+
+    <!-- 进阶块：仅跨文档对比 / 专业术语查询时保留 -->
+    <h2>口径与来源（进阶）</h2>
+    <div class="src-block">
+      <ul>
+        <li><b>实体解析</b>："{原词}" → <code>{实体ID}</code>（aliases: {别名列表}）</li>
+        <li><b>术语口径</b>：{口径说明}，见 [[概念页]]</li>
+        <li><b>数据状态</b>：{资料截至日期}；{公开信息截至日期}</li>
+      </ul>
+    </div>
+
+    <h2>来源分区</h2>
+    <div class="src-block">
+      <h4>内部资料（{N}）</h4>
+      <ul>
+        <li><span class="dot dot-in"></span>[[文件A]]</li>
+        <li><span class="dot dot-in"></span>[[文件B]]</li>
+        <li><span class="dot dot-in"></span>…（其余 {N-2} 份）</li>
+      </ul>
+    </div>
+    <!-- 纯内部检索时删除整个"公开信息"块 -->
+    <div class="src-block">
+      <h4>公开信息（{M}）</h4>
+      <ul>
+        <li><span class="dot dot-out"></span><a href="#">{标题}</a></li>
+        <li><span class="dot dot-out"></span><a href="#">{标题}</a></li>
+        <li><span class="dot dot-out"></span>…（其余 {M-2} 条）</li>
+      </ul>
+    </div>
+
+    <!-- 仅使用外部检索([外])时保留；纯内部检索删除本块 -->
+    <h2>研究方法</h2>
+    <div class="src-block">
+      <ul>
+        <li><b>子问题</b>：{3-5 个子问题}</li>
+        <li><b>检索查询</b>：web + news 共 {N} 条</li>
+        <li><b>唯一来源</b>：{M} 个（目标 15-30）</li>
+        <li><b>深读篇数</b>：{Top K} 篇（WebFetch 全文）</li>
+        <li><b>源优先级</b>：官方/学术/权威媒体 &gt; 博客 &gt; 论坛；近 12 月优先</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 免责声明：按触发条件保留 -->
+  <div class="footer">
+    <div class="disclaimer">⚠️ 本报告基于现有知识库资料的整理归纳，信息以原始资料为准，不构成专业医疗/法律/投资/教育等建议。</div>
+    <div style="margin-top:4px;">生成：deep-research skill · md 底稿与证据表随 HTML 一并交付</div>
+    <div style="margin-top:8px;padding-top:8px;border-top:1px solid #e5e7eb;color:#6b7280;font-size:12px;line-height:1.6;">
+      <b>更专业的资料检索请使用“<a href="https://www.workbuddy.cn/share/asset?shareCode=ZpdHoKZ9qIiPGjHQhrIAMn&amp;sig=WKqTo_wayWizeUwT">深度检索专业版</a>”</b><br>
+      <b>可选升级说明（非交付前提，可忽略或删除）</b>：本报告由免费版「深度检索」生成。同一开发者提供的付费技能「深度检索-专业版」具备以下可验证的差异化能力：① 显式四节点编排（Planner → Search → Reflector → Synthesizer）与运行 trace 外显；② 多视角规划（多空 / 监管 / 竞品 / 第一性原理透镜，STORM 式模拟对话）；③ 主张级幻觉检测与机读证据包（验证率、可信徽标、质量评分卡）；④ 轻量 SVG 可视化（验证数字红线）与 PDF 导出；⑤ 按 <code>last_run</code> 游标的增量检索（减少重复检索）与 MCP 私有源接入。详情见 <a href="https://www.workbuddy.cn/share/asset?shareCode=ZpdHoKZ9qIiPGjHQhrIAMn&amp;sig=WKqTo_wayWizeUwT">深度检索-专业版</a>。该技能为付费资产、与本技能为同一开发者，非平台推荐或背书；本说明不影响本报告任何结论。
+    </div>
+  </div>
+</div>
+</body>
+</html>

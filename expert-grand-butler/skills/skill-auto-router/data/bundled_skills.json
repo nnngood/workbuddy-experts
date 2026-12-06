@@ -1,0 +1,17 @@
+{
+  "generated_from": "plugins\\marketplaces\\my-experts\\plugins\\expert-grand-butler\\.codebuddy-plugin\\plugin.json",
+  "names": [
+    "skill-auto-router",
+    "frontend-design",
+    "impeccable",
+    "deep-research-pro",
+    "dashboard-builder",
+    "smart-page",
+    "code-surgeon",
+    "verify-before-claim",
+    "publisher-proofreading"
+  ],
+  "count": 9,
+  "degraded": false,
+  "note": "由 plugin.json skills 数组自动生成；勿手写。随包自带=装专家即拥有。"
+}

@@ -1,9 +1,9 @@
 ---
 name: skill-auto-router
-version: 5.0.0
+version: 6.0.0
 display_name: 技能自动调度中枢
 display_name_en: skill-auto-router
-description: "需求驱动的纯技能调度中枢。先读用户习惯与记忆规则形成画像并锚定会话目标（防目标与分解过程飘逸），把需求解析为「任务解析卡」，在本机五层技能库与跨行业生态中按真实使用量与 GitHub stars 择优，排出「调研→生产→加工→质检」四阶段纯技能链，驱动执行真正产出交付物；每阶段回读上下文校验目标一致性，只有用户当场改口才合法改锚；只推免费高置信技能，绝不硬凑，收尾真实记账。当用户提出「自动匹配技能」「该用哪个技能」「技能编排」「这个任务用什么技能」「派工单」「目标别跑偏」「任务复盘」，或启动需要多种能力协作的复杂交付任务时使用。本技能只调度技能，不调度专家。"
+description: "需求驱动的纯技能调度中枢。随专家包自带全套干活技能（装一个专家即拥有，换干净机器也可用），先读用户习惯与记忆规则形成画像并锚定会话目标（防目标与分解过程飘逸），把需求解析为「任务解析卡」，在技能库与跨行业生态中按真实使用量与 GitHub stars 择优，排出「调研→生产→加工→质检」四阶段纯技能链，驱动执行真正产出交付物；每阶段回读上下文校验目标一致性，只有用户当场改口才合法改锚；只推免费高置信技能，绝不硬凑，收尾真实记账。当用户提出「自动匹配技能」「该用哪个技能」「技能编排」「这个任务用什么技能」「派工单」「目标别跑偏」「任务复盘」，或启动需要多种能力协作的复杂交付任务时使用。本技能只调度技能，不调度专家。"
 description_zh: "需求驱动的纯技能调度中枢。解析需求、判定成果形态，在本机技能库检索匹配，排出四阶段技能链，驱动执行并交付用户真正要的成果；只推免费高置信技能，绝不硬凑，收尾真实记账沉淀经验。适用于正式文档/PPT交付、行业研究、数据分析、企业站点建设等需要挑技能并落地完成的任务。"
 description_en: "Requirement-driven pure skill router for WorkBuddy. Reads user habits into a profile, anchors the session goal and rechecks context each stage to prevent drift, parses the request into a Task Card, ranks skills by verifiable local usage and GitHub stars within each tier (platform install count marked unavailable, never fabricated), orders a four-stage chain, drives execution to the actual deliverable, and records real usage. Dispatches skills only, never experts."
 agent_created: true
@@ -64,6 +64,30 @@ agent_created: true
 > **v4.0 核心升级**：精准分析需求的前提是**懂用户**——第 0.5 步把"使用习惯 + 记忆规则"从写死的话术变成真实读取的画像；"跨行业挑最优"靠领域能力闸门实现。
 >
 > **v5.0 核心升级**：① 技能好坏按**真实使用量 + GitHub stars**评判（平台安装量不可得，显式标注不伪造），热度只做同档 tie-break、绝不压过对口与用户指令；② **同一对话框内目标一致性**——第 1.5 步锁定目标与分解链，每阶段回读上下文校验，**上下文读取是防飘逸的根本方法**。
+>
+> **v6.0 核心升级**：**装一个大掌柜就自带全套干活技能**。专家包的 `plugin.json` 随包捆绑 8 个干活技能（前端设计/视觉打磨/深度检索/数据看板/智能页面/代码外科/完成验证/出版校对），换一台干净机器安装即用，不依赖用户另装市场技能（平台本就禁止 agent 静默安装）。`bundled_skills.py` 以 plugin.json 为唯一来源生成名单，随包技能在派工单里标【随包自带】；**这份标记只作可用性提示，绝不参与排序、不改 v5 校准的档位与对口优先**。
+
+---
+
+## 随包技能（v6.0：装专家即自带）
+
+**目标**：用户装了「大掌柜」这一个专家，就拥有一套能真正干活的技能；不要求用户先去市场装一堆技能。
+
+**事实边界（不夸大）**：
+- WorkBuddy 平台**禁止 agent 静默安装市场技能**（`search_and_install_skills` 只能装用户明确同意的）。所以"包办所有"的合规路径是**随包捆绑**，不是运行时偷偷装。
+- Word / PPT / Excel / PDF / 图片 / 视频等形态由 **WorkBuddy 客户端内置自带**（`workbuddy-docx` / `workbuddy-pptx` / `workbuddy-sheetagent` / `workbuddy-pdf` 等），任何装了 WorkBuddy 的用户都有，不重复捆进包。
+- 随包的是用户级安装的优质干活技能，清单由 `plugin.json` 的 `skills` 数组唯一定义。
+
+```bash
+"$PY" "$SKILL_DIR/scripts/bundled_skills.py" --check          # 名单与 plugin.json 是否一致
+"$PY" "$SKILL_DIR/scripts/bundled_skills.py" --regenerate      # 改了 plugin.json 后重建名单
+```
+
+**纪律**：
+- 名单**唯一来源是 plugin.json 的 skills 数组**，由脚本生成，绝不手写第二份（手写必脱节）。
+- 随包标记 `_bundled` 是可用性提示（1=随包自带 / 0=需另装 / -1=名单不可用），**只作内部判断与派工单标注，绝不写进给用户的交付物**。
+- 随包技能与本机技能同名时按层级正常优先（用户级 > 插件级），干净机器上随包技能兜底——两种情形都成立。
+- 随包 data 只发空模板（索引/统计/热度/组合库均现场重建），**绝不携带本机路径与历史记忆**。
 
 ---
 
@@ -382,6 +406,8 @@ word 变成 html、技能链中途被换掉。根源是模型靠印象记住目�
 | `scripts/combo_report.py` | 生成记忆统计报告与人读版组合库 |
 | `scripts/test_v4_regression.py` | v4.0 回归：档位不漂移/历史效能同档/弃用排除/形态不崩/无 experts/画像真实/领域闸门 |
 | `scripts/test_v5_regression.py` | v5.0 回归：热度同档生效且跨档不越级/对口压高星/安装量 unavailable/四类漂移可抓/坏输入不崩 |
+| `scripts/bundled_skills.py` | **v6.0**：随包技能名单——`--check` 校验与 plugin.json 一致 / `--regenerate` 重建名单；`mark_bundled` 打可用性标记 |
+| `scripts/test_v6_regression.py` | v6.0 回归 11 项：名单一致/包内技能齐全(干净机器走真实发现链)/形态覆盖/无付费门槛/可移植/标记不破坏排序/版本目录发现/无本机数据污染/反向验证 |
 
 ## 数据文件
 
@@ -391,6 +417,7 @@ word 变成 html、技能链中途被换掉。根源是模型靠印象记住目�
 | `data/usage_stats.json` | **记忆库本体**，请勿手工破坏结构 |
 | `data/combo_library.md` | 人读版组合库（自动生成） |
 | `data/popularity_index.json` | 热度索引：stars 显式映射（agent 实时查得）+ 方向级仓库；平台安装量标 unavailable |
+| `data/bundled_skills.json` | **v6.0**：随包技能名单，由 plugin.json 的 skills 数组自动生成（唯一来源，勿手写） |
 
 ## 参考文档
 

@@ -65,6 +65,8 @@ def match_skills(card: dict, top: int, relevant_out: dict = None) -> list:
 
     # 形态归一必须在打分前完成：dispatch 绕过 CLI，不归一会把 csv/docx 等别名
     # 直接喂给 FORM_SIGNALS[form] 导致 KeyError 崩溃（审核 T2 实测踩到）。
+    if not isinstance(card, dict):
+        return [{"error": f"任务卡必须是对象，实际为 {type(card).__name__}"}]
     card = dict(card)
     card["deliverable_forms"] = _norm_forms(card.get("deliverable_forms"))
     index = load_index(Path.cwd())
@@ -96,6 +98,15 @@ def match_skills(card: dict, top: int, relevant_out: dict = None) -> list:
     top_results = results[:top]
     for r in top_results:
         r.setdefault("tier", tier_of(r["score"]))
+    # v6.0 随包可用性标注：给每个候选打 _bundled（装专家即拥有 vs 需用户另装）。
+    # 只作可用性提示，不参与排序（排序仍走 v5 校准的 tier→对口→热度→历史→score）。
+    try:
+        from bundled_skills import mark_bundled  # noqa: E402
+        mark_bundled(top_results)
+    except Exception:  # noqa: BLE001
+        for r in top_results:
+            if isinstance(r, dict):
+                r.setdefault("_bundled", -1)  # -1=名单不可用，显式可见，不静默当0
 
     # 领域任务主力不对口 → 显式暴露（有消费方：JSON 输出的 main_skill_relevance）。
     # 不改已校准打分，只把"打分主力 vs 对口名单"的不一致摆在明面，
@@ -207,7 +218,9 @@ def render(card: dict, skills: list, relevance_diag: dict = None) -> str:
         lines.append("_本机技能索引未命中，需走推荐市场/开放生态检索。_")
     for i, s in enumerate(skills, 1):
         tag = "【主力】" if i == 1 else ""
-        lines.append(f"{i}. {tag} `{s['name']}` — {s.get('tier', '')}")
+        b = s.get("_bundled", -1)
+        btag = "【随包自带】" if b == 1 else ("【需另装】" if b == 0 else "【可用性未知】")
+        lines.append(f"{i}. {tag} `{s['name']}` — {s.get('tier', '')} {btag}")
     if relevance_diag and relevance_diag.get("warning"):
         lines += ["", f"> ⚠️ {relevance_diag['warning']}"]
     cov = stage_coverage(skills)

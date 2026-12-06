@@ -1,7 +1,7 @@
 {
   "name": "expert-grand-butler",
-  "version": "5.0.0",
-  "description": "Skill-driven delivery butler: reads habits and memory into a profile, anchors the session goal and rechecks context each stage to prevent drift, ranks skills by verifiable usage and GitHub stars within each tier (platform install count marked unavailable, never fabricated), picks the best free proven skills, runs a four-stage pipeline to the actual deliverable, and records real usage.",
+  "version": "6.0.0",
+  "description": "All-in-one skill butler: ships a full set of proven free skills inside the expert package, so installing it alone is enough on any clean machine. Reads habits and memory into a profile, anchors the session goal and rechecks context each stage, ranks skills by real usage and GitHub stars within each tier, runs a four-stage pipeline to the actual deliverable, and records real usage.",
   "author": {
     "name": "张子卓",
     "email": "526414751@qq.com"
@@ -18,8 +18,8 @@
     "zh": "技能调度大掌柜"
   },
   "displayDescription": {
-    "en": "You assign it, the butler delivers. It learns your habits, anchors the goal against drift, ranks skills by real usage and stars, and hands you the finished work.",
-    "zh": "你派活，掌柜直接干出来。先懂你的习惯、锚定目标防跑偏，按真实使用量和星数择优，走完四阶段交付成品。"
+    "en": "Install once, done. The butler brings its own full skill set, learns your habits, anchors the goal, and delivers the finished work on any clean machine.",
+    "zh": "装一个就够，全套技能自带。懂你的习惯、锚定目标防跑偏，换台干净机器也能直接把活干出来交付成品。"
   },
   "avatar": "avatars/expert.png",
   "categoryId": "09-OperationsHR",
@@ -38,5 +38,15 @@
     { "en": "Use the skill chain we used last time for this task, and just hand me the finished deliverable.", "zh": "沿用上次这类任务用的技能链，直接把成果做出来给我。" },
     { "en": "No confirmation needed — decide the form yourself and output only the table I asked for.", "zh": "不用确认，形态你自己定，结果只给我要的那张表格。" }
   ],
-  "skills": ["./skills/skill-auto-router"]
+  "skills": [
+    "./skills/skill-auto-router",
+    "./skills/frontend-design",
+    "./skills/impeccable",
+    "./skills/deep-research-pro",
+    "./skills/dashboard-builder",
+    "./skills/smart-page",
+    "./skills/code-surgeon",
+    "./skills/verify-before-claim",
+    "./skills/publisher-proofreading"
+  ]
 }

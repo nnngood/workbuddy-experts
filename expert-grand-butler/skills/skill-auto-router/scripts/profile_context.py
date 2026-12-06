@@ -20,7 +20,7 @@
 
 用法：
   python profile_context.py
-  python profile_context.py --cwd D:/workbuddycunchu/2026-11-24-22-52-15 --out user_profile.json
+  python profile_context.py --cwd <你的工作区路径> --out user_profile.json
   python profile_context.py --compact     # 只看人读摘要
 """
 from __future__ import annotations
