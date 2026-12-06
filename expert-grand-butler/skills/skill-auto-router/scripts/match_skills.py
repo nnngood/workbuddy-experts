@@ -256,7 +256,12 @@ def score_skill(skill: dict, card: dict, task_tokens: set, usage: dict,
 
     # --- 1) 成果形态吻合度 (45)：strong 计 2 分 / weak 计 1 分，满 4 分封顶 ---
     form_detail = {}
-    for form in card["deliverable_forms"]:
+    for raw_form in card["deliverable_forms"]:
+        # 兜底归一：任何调用方（含 dispatch.py 之外的脚本/手工卡）传入别名或未知形态
+        # 都不得让打分崩溃。未知形态跳过而非 KeyError（审核 T2: csv 曾直接崩溃）。
+        form = FORM_ALIAS.get(str(raw_form).strip().lower())
+        if not form or form not in FORM_SIGNALS:
+            continue
         sig = FORM_SIGNALS[form]
         pts = 2 * sum(1 for kw in sig["strong"] if kw in text)
         pts += sum(1 for kw in sig["weak"] if kw in text)
@@ -398,7 +403,8 @@ def render(card: dict, results: list, chain: list, combos: list, forms: list, to
     lines.append(f"- 任务：{card['task'][:120]}")
     lines.append(f"- 任务类型：{card.get('task_type') or '（未指定）'}")
     if forms:
-        lines.append("- 目标成果形态：" + "、".join(FORM_SIGNALS[f]["label"] for f in forms))
+        lines.append("- 目标成果形态：" + "、".join(
+            FORM_SIGNALS[f]["label"] for f in forms if f in FORM_SIGNALS))
     if card.get("domain"):
         lines.append(f"- 领域：{card['domain']}")
     lines.append(f"- 生成时间：{datetime.now():%Y-%m-%d %H:%M:%S}")
@@ -433,7 +439,7 @@ def render(card: dict, results: list, chain: list, combos: list, forms: list, to
         lines.append("")
 
     # 缺口提示
-    gaps = [FORM_SIGNALS[f]["label"] for f in forms
+    gaps = [FORM_SIGNALS[f]["label"] for f in forms if f in FORM_SIGNALS
             if not any(r["form_coverage"].get(f, 0) >= 0.5 for r in results[:top])]
     best = results[0]["score"] if results else 0
     notes = []

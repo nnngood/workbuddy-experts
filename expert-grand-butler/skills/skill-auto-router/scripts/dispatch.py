@@ -78,12 +78,16 @@ def match_skills(card: dict, top: int) -> list:
     try:
         from match_skills import (  # noqa: E402
             load_index, build_df, load_usage, build_signature,
-            score_skill, STOPWORDS, TIER_RULES, build_chain,
+            score_skill, STOPWORDS, TIER_RULES, build_chain, norm_forms,
         )
         from scan_skills import tokenize  # noqa: E402
     except Exception as exc:
         return [{"error": f"技能引擎加载失败: {exc}"}]
 
+    # 形态归一必须在打分前完成：dispatch 绕过 CLI，不归一会把 csv/docx 等别名
+    # 直接喂给 FORM_SIGNALS[form] 导致 KeyError 崩溃（审核 T2 实测踩到）。
+    card = dict(card)
+    card["deliverable_forms"] = norm_forms(card.get("deliverable_forms"))
     index = load_index(Path.cwd())
     df = build_df(index)
     usage = load_usage()
