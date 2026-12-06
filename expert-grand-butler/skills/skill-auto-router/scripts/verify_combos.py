@@ -1,9 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""校验预置组合库：确保 references/known-combos.md 里提到的技能/专家名在本机存在。
+"""校验【预置组合库自身】：确保 references/known-combos.md 里的技能/专家名在本机存在。
 
 背景：2026-12-06 发现旧 known-combos.md 里约 40 个技能名全部来自另一台机器，
 本机一个都不存在，导致大掌柜推荐「幽灵技能」。本脚本把这类错误变成可自动检出的硬失败。
+
+⚠️ 用途边界（2026-12-06 审核反馈）：
+   本脚本【只】校验预置组合库 known-combos.md 是否自洽。
+   【严禁】用它去否定用户提供的归档/点名的成员，或据此推翻用户已指定的链路。
+   本机索引零命中 ≠ 幽灵，只说明"我这儿没有记录"，不说明"用户给的东西是假的"。
+   用户提供的材料一律按「用户已验证」处理。
 
 用法：
   python verify_combos.py              # 校验，发现幽灵名返回退出码 1
@@ -54,7 +60,7 @@ def main() -> int:
     skill_names, n_skills = load_names(SKILL_INDEX, "skills")
     expert_names, n_experts = load_names(EXPERT_INDEX, "experts")
 
-    ghost_skills = sorted(n for n in mentioned if n in skill_names)
+    recognized = sorted(n for n in mentioned if n in skill_names)
     # 判断规则：名字若不在技能索引、也不在专家索引，且出现在「代码组合块」里才算幽灵。
     # 为简单稳妥，先收集所有反引号名，再排除已知命令词；剩下的若两库都没有则报告为「未识别」，
     # 其中出现在 ``` 代码块中的视为幽灵（硬错误），表格/说明中的视为参考（警告）。
@@ -85,22 +91,26 @@ def main() -> int:
             ghosts.add(n)
 
     report = {
+        "scope": "仅校验预置组合库 known-combos.md 自身，不得用于否定用户提供的材料",
         "combo_file": str(COMBO_FILE),
         "skill_index_size": n_skills,
         "expert_index_size": n_experts,
         "mentioned_names": len(mentioned),
+        "recognized_names": len(recognized),
         "ghosts_in_code_blocks": sorted(ghosts),
+        "note": "本机索引零命中 ≠ 幽灵；用户归档/点名成员按用户已验证处理",
     }
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))
     else:
         print(f"校验 {COMBO_FILE.name}：索引 {n_skills} 技能 / {n_experts} 专家，引用 {len(mentioned)} 个名字")
         if ghosts:
-            print(f"❌ 发现 {len(ghosts)} 个幽灵名（代码块内、两库均不存在）：")
+            print(f"❌ 预置组合库发现 {len(ghosts)} 个幽灵名（代码块内、两库均不存在）：")
             for g in sorted(ghosts):
                 print(f"   - {g}")
         else:
-            print("✅ 组合库中所有代码块的技能/专家名均在本机存在")
+            print("✅ 预置组合库所有代码块的技能/专家名均在本机存在")
+        print("   边界：本结果只说明预置组合库自洽性；本机零命中不等于幽灵，不能据此否定用户提供的材料")
     return 1 if ghosts else 0
 
 
