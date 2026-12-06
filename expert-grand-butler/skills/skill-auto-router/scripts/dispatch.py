@@ -28,6 +28,9 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPT_DIR))
 
 from scan_skills import DATA_DIR  # noqa: E402
+from match_skills import DEPRECATED_SKILLS, SELF_NAME  # noqa: E402
+# 注意：DEPRECATED_SKILLS 必须在模块级可用——suggest_stage_skills() 也用它排除弃用技能。
+# v4.0 只在 match_skills() 函数内 import，导致有阶段缺口时 NameError（真 bug，本轮修复）。
 
 SKILL_INDEX = DATA_DIR / "skill_index.json"
 
@@ -43,13 +46,19 @@ def load_json(p: Path):
         return None
 
 
-def match_skills(card: dict, top: int) -> list:
-    """复用 match_skills.py 的打分引擎，但要绕过它的 argparse。"""
+def match_skills(card: dict, top: int, relevant_out: dict = None) -> list:
+    """复用 match_skills.py 的打分引擎，但要绕过它的 argparse。
+
+    relevant_out（可选）：回填对口诊断——领域任务若"打分主力不对口"，必须显式暴露，
+    不能静默让不对口技能当主力（领域闸门候选才是主力，见 SKILL.md 第 2.0 步）。
+    """
     try:
         from match_skills import (  # noqa: E402
             load_index, build_df, load_usage, build_signature,
-            score_skill, STOPWORDS, tier_of, sort_by_history, DEPRECATED_SKILLS,
+            score_skill, STOPWORDS, tier_of, sort_by_history, sort_by_popularity_safe,
+            relevant_names_for_card,
         )
+        # DEPRECATED_SKILLS / SELF_NAME 已在模块级 import（suggest_stage_skills 也要用）
         from scan_skills import tokenize  # noqa: E402
     except Exception as exc:
         return [{"error": f"技能引擎加载失败: {exc}"}]
@@ -80,9 +89,29 @@ def match_skills(card: dict, top: int) -> list:
     results.sort(key=lambda r: (-r["score"], r["name"]))
     # 同档内按历史效能微调（已验证好用的优先），主分数/档位不变
     sort_by_history(results, usage)
+    # v5.0 热度信号同档微调（真实使用量/stars/本机层级），不改主分数与档位
+    # 必须传对口名单：弱相关高星技能绝不压过对口技能
+    relevant = relevant_names_for_card(card, pool)
+    sort_by_popularity_safe(results, usage, relevant)
     top_results = results[:top]
     for r in top_results:
         r.setdefault("tier", tier_of(r["score"]))
+
+    # 领域任务主力不对口 → 显式暴露（有消费方：JSON 输出的 main_skill_relevance）。
+    # 不改已校准打分，只把"打分主力 vs 对口名单"的不一致摆在明面，
+    # 让调用方按 SKILL.md 第 2.0 步用 domain_skill_discovery 的候选当主力。
+    if relevant_out is not None:
+        main = top_results[0]["name"] if top_results else ""
+        relevant_out.update({
+            "has_domain_signal": relevant is not None,
+            "relevant_count": len(relevant) if relevant else 0,
+            "main_skill": main,
+            "main_is_relevant": (relevant is not None and main in relevant),
+            "relevant_skills": sorted(relevant)[:20] if relevant else [],
+            "warning": (f"打分主力 `{main}` 不在领域对口名单中：领域任务应以 "
+                        "domain_skill_discovery.py 的对口候选为主力，本表仅作排序参考"
+                        if relevant is not None and main and main not in relevant else ""),
+        })
     return top_results
 
 
@@ -158,7 +187,7 @@ def suggest_stage_skills(stage: str, limit: int = 3) -> list:
     return found
 
 
-def render(card: dict, skills: list) -> str:
+def render(card: dict, skills: list, relevance_diag: dict = None) -> str:
     lines = [
         "# 大掌柜派工单（内部调度参考 · 默认不交付给用户）",
         "",
@@ -179,6 +208,8 @@ def render(card: dict, skills: list) -> str:
     for i, s in enumerate(skills, 1):
         tag = "【主力】" if i == 1 else ""
         lines.append(f"{i}. {tag} `{s['name']}` — {s.get('tier', '')}")
+    if relevance_diag and relevance_diag.get("warning"):
+        lines += ["", f"> ⚠️ {relevance_diag['warning']}"]
     cov = stage_coverage(skills)
     lines += ["", "## 二、四阶段覆盖自检（内部）", ""]
     for stage in STAGES:
@@ -240,7 +271,8 @@ def main() -> int:
     # 归一形态写回主卡：让派工单/JSON 显示实际参与打分的形态，而非 csv/docx 等别名
     card["deliverable_forms"] = _norm_forms(card.get("deliverable_forms"))
 
-    skills = match_skills(card, args.top)
+    relevance_diag = {}
+    skills = match_skills(card, args.top, relevant_out=relevance_diag)
 
     if args.json:
         skills = [s for s in skills if isinstance(s, dict) and "name" in s and "error" not in s]
@@ -252,9 +284,10 @@ def main() -> int:
             "stage_coverage": cov,
             "stage_gaps": gaps,
             "stage_suggestions": {s: suggest_stage_skills(s) for s in gaps},
+            "main_skill_relevance": relevance_diag,  # v5.0：主力不对口时显式警示
         }, ensure_ascii=False, indent=2))
         return 0
-    print(render(card, skills))
+    print(render(card, skills, relevance_diag))
     return 0
 
 

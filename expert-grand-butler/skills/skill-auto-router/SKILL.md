@@ -1,11 +1,11 @@
 ---
 name: skill-auto-router
-version: 4.0.0
+version: 5.0.0
 display_name: 技能自动调度中枢
 display_name_en: skill-auto-router
-description: "需求驱动的纯技能调度中枢。先读用户习惯与记忆规则形成画像，把用户需求解析为结构化「任务解析卡」（含成果形态判断），在本机五层技能库与跨行业技能生态中择优，排出「调研→生产→加工→质检」四阶段纯技能链，驱动执行并真正产出用户要的交付物；只推免费且高置信的技能，绝不硬凑；任务收尾真实调用记账脚本沉淀调用链。当用户提出「自动匹配技能」「该用哪个技能」「帮我选技能」「技能编排」「多技能组合」「这个任务用什么技能」「派工单」「任务复盘沉淀经验」，或启动一项需要多种能力协作的复杂交付任务时使用。适用于：正式文档/PPT交付、投标方案、行业研究、数据分析、短视频文案、企业站点建设等任意需要挑技能的场景。本技能只调度技能，不调度专家。"
+description: "需求驱动的纯技能调度中枢。先读用户习惯与记忆规则形成画像并锚定会话目标（防目标与分解过程飘逸），把需求解析为「任务解析卡」，在本机五层技能库与跨行业生态中按真实使用量与 GitHub stars 择优，排出「调研→生产→加工→质检」四阶段纯技能链，驱动执行真正产出交付物；每阶段回读上下文校验目标一致性，只有用户当场改口才合法改锚；只推免费高置信技能，绝不硬凑，收尾真实记账。当用户提出「自动匹配技能」「该用哪个技能」「技能编排」「这个任务用什么技能」「派工单」「目标别跑偏」「任务复盘」，或启动需要多种能力协作的复杂交付任务时使用。本技能只调度技能，不调度专家。"
 description_zh: "需求驱动的纯技能调度中枢。解析需求、判定成果形态，在本机技能库检索匹配，排出四阶段技能链，驱动执行并交付用户真正要的成果；只推免费高置信技能，绝不硬凑，收尾真实记账沉淀经验。适用于正式文档/PPT交付、行业研究、数据分析、企业站点建设等需要挑技能并落地完成的任务。"
-description_en: "Requirement-driven pure skill router for WorkBuddy. Parses the request into a Task Card with deliverable-form detection, searches the local five-layer skill library, orders the chain by work stage (research, production, formatting, quality check), drives execution to produce the actual deliverable, and records real usage after delivery. Use it when the user asks to auto-match skills, choose which skill to use, orchestrate multiple skills, or run a task retrospective. This skill dispatches skills only, never experts."
+description_en: "Requirement-driven pure skill router for WorkBuddy. Reads user habits into a profile, anchors the session goal and rechecks context each stage to prevent drift, parses the request into a Task Card, ranks skills by verifiable local usage and GitHub stars within each tier (platform install count marked unavailable, never fabricated), orders a four-stage chain, drives execution to the actual deliverable, and records real usage. Dispatches skills only, never experts."
 agent_created: true
 ---
 
@@ -54,13 +54,16 @@ agent_created: true
 | **第 0 步** | 既有链路优先 | 先认用户指定/提供的链路与归档，再查记忆组合库 | 命中即沿用 |
 | **第 0.5 步** | **用户画像锚定** | 读用户习惯与记忆规则，形成画像卡，指导需求解析与同档择优 | 画像卡（内部） |
 | **第 1 步** | 需求与成果形态解析 | 六问拆解 + 画像校准，判定交付物形态与质量线 | 任务解析卡（JSON） |
-| **第 2 步** | 检索匹配与排链 | 领域择优 + 四级检索 + 打分 + 四阶段排序 | 纯技能链 |
-| **第 3 步** | 执行与交付 | 按链真实调用技能，产出用户要的成果并过质检 | **用户要的交付物** |
+| **第 1.5 步** | **会话目标锚定**（v5.0） | 锁定目标与分解链；每阶段**回读上下文**校验一致性，防飘逸 | 目标锚（内部） |
+| **第 2 步** | 检索匹配与排链 | 领域择优 + 四级检索 + 打分 + 热度同档排序 + 四阶段排序 | 纯技能链 |
+| **第 3 步** | 执行与交付 | 按链真实调用技能，产出用户要的成果并过质检；**每阶段回读目标锚** | **用户要的交付物** |
 | **第 4 步** | 记忆与组合沉淀 | **真实调用** record_usage.py 记录调用链 | 更新记忆库 |
 
-> 第 0.5、1、2、4 步是内部过程；**第 3 步才是交付**。用户只问"选哪个/怎么安排"时可停在第 2 步；用户要材料/表格/文件时必须走到第 3 步拿出成品。
+> 第 0.5、1、1.5、2、4 步是内部过程；**第 3 步才是交付**。用户只问"选哪个/怎么安排"时可停在第 2 步；用户要材料/表格/文件时必须走到第 3 步拿出成品。
 >
-> **v4.0 核心升级**：精准分析需求的前提是**懂用户**——第 0.5 步把"使用习惯 + 记忆规则"从文档里写死的一句话，变成每次任务真实读取的结构化画像；"跨行业挑最优技能"靠领域能力闸门实现，不靠模糊语义猜。
+> **v4.0 核心升级**：精准分析需求的前提是**懂用户**——第 0.5 步把"使用习惯 + 记忆规则"从写死的话术变成真实读取的画像；"跨行业挑最优"靠领域能力闸门实现。
+>
+> **v5.0 核心升级**：① 技能好坏按**真实使用量 + GitHub stars**评判（平台安装量不可得，显式标注不伪造），热度只做同档 tie-break、绝不压过对口与用户指令；② **同一对话框内目标一致性**——第 1.5 步锁定目标与分解链，每阶段回读上下文校验，**上下文读取是防飘逸的根本方法**。
 
 ---
 
@@ -171,12 +174,50 @@ PY="$HOME/.workbuddy/binaries/python/envs/default/Scripts/python.exe"
    - 开发 / 调试 / 部署 → `code`；数据分析 → `excel` 或 `research`；调研检索 → `research`。
 3. **主动补隐含形态**——"报给领导"意味着 Word+PPT；"发抖音"意味着视频+封面图；"投标"意味着正文+讲标+报价三件套。
 4. 把卡存成文件（如 `card.json`）供第 2 步使用。**此卡默认不落纸**，除非用户明确要。
+5. **v5.0：卡一建立就锚定目标**（见第 1.5 步），后续每阶段回读校验，防止"做着做着目标变了"。
 
 **信息不足时怎么办（免确认例外）**：
 
 - 用户明确"不用确认 / 直接做 / 沙箱模式 / 你定 / 别问我"，或处于无人值守环境 → **不回问**，按任务语义取最常见默认值，内部记一笔假设，直接开工。
 - 缺的是"给谁看、什么形态、区域范围、议题比例"等可推断项 → 取默认值开工，**不把形式决策推回用户**。
 - 只有缺失项**会导致根本性错误**且**用户可交互**时，才回问一次，且只问那一个关键项。
+
+---
+
+## 第 1.5 步：会话目标锚定（v5.0 新增，内部）
+
+**同一个对话框里最容易出的错不是"技能选错"，而是"目标悄悄飘了"**——做报表做成方案、
+word 变成 html、技能链中途被换掉。根源是模型靠印象记住目标，而印象会漂移。
+**唯一可靠的办法是回读上下文**：把目标写下来，每阶段重新读出来对比。
+
+```bash
+# 目标一旦确定即锚定（任务解析卡 + 初始技能链）
+"$PY" "$SKILL_DIR/scripts/session_anchor.py" anchor --card card.json \
+  --chain "技能A,技能B,技能C" --profile "$SKILL_DIR/data/user_profile.json" \
+  --out anchor.json
+
+# 每进入一个阶段前回读校验（必须传当前卡与当前链）
+"$PY" "$SKILL_DIR/scripts/session_anchor.py" check --anchor anchor.json \
+  --cwd "<工作区>" --card-now card_now.json --chain-now "技能A,技能B,技能C" \
+  --phase "生产" --json
+```
+
+**防四类漂移**：`goal_drift`（目标被换）、`form_drift`（形态变了）、`scope_drift`（受众/约束/质量线变了）、
+`chain_drift`（分解链成员或顺序变了）。`check` 退出码 1 = 检出漂移，**必须停下来处理，不得带着漂移继续交付**。
+
+**上下文读取是硬要求**：`check` 每次真实回读工作区最新日志与画像卡；连日志都读不到时判
+`insufficient_context`，**禁止宣称"已校验无漂移"**——不读上下文就没有资格说目标没跑偏。
+
+**唯一合法的改锚方式：用户当场显式改口**，且必须留痕：
+
+```bash
+"$PY" "$SKILL_DIR/scripts/session_anchor.py" amend --anchor anchor.json \
+  --card-now card_now.json --chain-now "新技能链" --reason "用户当场改为路演PPT版"
+```
+
+- 禁止"悄悄改锚当作没漂移"——`amend` 强制写 reason，历史改动全留痕。
+- 目标锚是内部数据，**不写进交付物**。用户没要求"盯着目标"时，回读与校验后台静默执行。
+- 用户只问一句简单问题、或明确"不用管目标锚"时，跳过本步（免确认例外）。
 
 ---
 
@@ -198,6 +239,30 @@ PY="$HOME/.workbuddy/binaries/python/envs/default/Scripts/python.exe"
   再从已校准打分引擎里挑最优；本机对口最高分低于备选线时判"无对口 → 定向外检"，**绝不拿弱相关技能硬凑主力**。
 - 它同时给出**定向外检查询词**（不再把生态基线全部方向倒出来）。
 - 输出是内部参考；付费/未验证技能不推荐，装前逐字读 SKILL.md 并用真实任务实测。
+
+### 2.0.5 热度信号（v5.0 新增：技能好坏的可核实评判）
+
+技能好不好，不靠宣传语，靠可核实的真实数据。三个数据源按可信度排序，**依次同档 tie-break**：
+
+| 信号 | 怎么来 | 可信度 | 纪律 |
+|---|---|---|---|
+| **WorkBuddy 真实使用量** | `usage_stats.json` 的 `skill_counts`（本机真实调用次数） | 最高 | 自己用过且成功 > 别人点赞 |
+| **GitHub stars** | agent 用 MCP 实时查 `stargazers_count`，再用 `popularity_signal.py map` 注入（带 source/时间） | 中 | 未映射就报"未映射"，**绝不猜**；stars 高≠适合当前任务 |
+| **平台安装量** | ❌ 平台工具只返回 name/display_name/description，无此字段 | 不可得 | **显式标 unavailable，绝不伪造**；只用"本机安装层级"作弱代理并注明非平台安装量 |
+
+```bash
+"$PY" "$SKILL_DIR/scripts/popularity_signal.py" report        # 数据源可用性（显式标 unavailable）
+"$PY" "$SKILL_DIR/scripts/popularity_signal.py" map --skill X --repo owner/repo --stars 2322
+```
+
+**热度排序的三条铁律**（违反即回退到 v4.0 行为）：
+1. **只在同档内调顺序**——不改主分数、不改档位（55/38/22 不动），跨档绝不越级。
+2. **对口压过热度**——领域闸门判出的弱相关技能，stars 再高也不能挤成主力
+   （教训：`investment-value-assessment` 高星却误导业务决策）。
+3. **用户指令 > 热度**——用户点名/归档的技能，热度不参与覆盖。
+
+`dispatch.py` / `match_skills.py` 已内置同档热度排序；外检新技能时用 `report` 看数据是否可得，
+缺数据就如实标注，不因为"没有 stars"就否定一个对口技能。
 
 ### 2.1 通道① 本地技能索引（必走，除非第 0 步已命中用户指定链路）
 
@@ -306,6 +371,8 @@ PY="$HOME/.workbuddy/binaries/python/envs/default/Scripts/python.exe"
 | 脚本 | 作用 |
 |---|---|
 | `scripts/profile_context.py` | **v4.0**：读用户习惯与记忆规则 → 画像卡（硬规则/偏好/当前关注/领域/信号） |
+| `scripts/session_anchor.py` | **v5.0**：会话目标锚——锁目标+回读上下文，防目标/形态/范围/链路四类漂移，改口留痕 |
+| `scripts/popularity_signal.py` | **v5.0**：热度信号——真实使用量 + GitHub stars + 本机层级弱代理；平台安装量显式 unavailable |
 | `scripts/domain_skill_discovery.py` | **v4.0**：跨领域择优——领域能力闸门 + 本机最优候选 + 定向外检词 + 准入提示 |
 | `scripts/scan_skills.py` | 扫描五层技能库建索引（自动发现 WorkBuddy 版本目录）；`--query` 关键字检索 |
 | `scripts/dispatch.py` | 纯技能派工单入口：技能链 + 四阶段覆盖自检 + 缺口补位建议；同档内按历史效能排序 |
@@ -314,6 +381,7 @@ PY="$HOME/.workbuddy/binaries/python/envs/default/Scripts/python.exe"
 | `scripts/record_usage.py` | **真实调用**记录轨迹、晋级组合；`--stats` 看报告；`--forget` 删记忆 |
 | `scripts/combo_report.py` | 生成记忆统计报告与人读版组合库 |
 | `scripts/test_v4_regression.py` | v4.0 回归：档位不漂移/历史效能同档/弃用排除/形态不崩/无 experts/画像真实/领域闸门 |
+| `scripts/test_v5_regression.py` | v5.0 回归：热度同档生效且跨档不越级/对口压高星/安装量 unavailable/四类漂移可抓/坏输入不崩 |
 
 ## 数据文件
 
@@ -322,6 +390,7 @@ PY="$HOME/.workbuddy/binaries/python/envs/default/Scripts/python.exe"
 | `data/skill_index.json` | 技能索引（自动刷新，可删，会重建） |
 | `data/usage_stats.json` | **记忆库本体**，请勿手工破坏结构 |
 | `data/combo_library.md` | 人读版组合库（自动生成） |
+| `data/popularity_index.json` | 热度索引：stars 显式映射（agent 实时查得）+ 方向级仓库；平台安装量标 unavailable |
 
 ## 参考文档
 
@@ -348,3 +417,7 @@ PY="$HOME/.workbuddy/binaries/python/envs/default/Scripts/python.exe"
 10. **本地主选已命中就不外检**：浪费用户时间。
 11. **发现能力缺口不用不匹配技能硬凑**：走 `skill-creator` 新建，或选最接近的承担并内部标注缺口。
 12. **付费确认是例外**：涉及付费/外部授权必须先告知用户征得同意，不受免确认规则影响。
+13. **热度不是最高标准**：真实使用量 + stars 只做同档 tie-break；对口与用户指令永远在上；
+    平台安装量不可得就明说 unavailable，**绝不编造平台数据**。
+14. **目标必须回读校验**：同一对话框内每阶段回读上下文核目标，检出漂移先处理再交付；
+    唯一合法改锚是用户当场改口 + `amend` 留痕，禁止悄悄改锚。

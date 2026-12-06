@@ -407,6 +407,56 @@ def sort_by_history(results: list, usage: dict) -> list:
     return results
 
 
+def relevant_names_for_card(card: dict, pool: list) -> set | None:
+    """用领域能力闸门算出"对口技能名"集合，交给热度排序保证对口压过弱相关。
+
+    延迟导入 domain_skill_discovery（它在模块级 import 本模块，直接导入会循环）。
+    **领域信号不足时返回 None**——表示"无法判对口"，此时热度排序不做对口过滤
+    （否则 tags 空 → 所有技能判弱相关 → 热度排序失效/误伤）。这是诚实边界，不是降级。
+    """
+    try:
+        from domain_skill_discovery import capability_of, is_relevant  # noqa: E402
+        forms = card.get("deliverable_forms") or []
+        tags, _ = capability_of(card.get("domain", ""), card.get("task", ""), forms)
+        if not tags:
+            return None
+        return {s["name"] for s in pool if is_relevant(s, tags)}
+    except Exception as exc:  # noqa: BLE001
+        print(f"[match] 对口闸门不可用，热度排序将不区分对口：{exc}", file=sys.stderr)
+        return None
+
+
+def sort_by_popularity_safe(results: list, usage: dict, relevant_names: set = None) -> list:
+    """v5.0：同档内再按热度（真实使用量/stars/本机层级）微调。
+
+    必须在 sort_by_history 之后调用——热度排序把历史效能作为次级 tiebreak 保留。
+    延迟导入避开循环依赖（popularity_signal 在模块级 import 本模块）。
+    热度绝不改主分数与档位；relevant_names 给出时对口技能永远压过弱相关。
+
+    降级纪律：导入失败/排序异常时**显式标记** _popularity_degraded 到每个结果并打印 stderr，
+    绝不静默吞掉——下游 JSON 能看到降级，不误导成"已按热度排序"。
+    """
+    try:
+        from popularity_signal import (  # noqa: E402
+            sort_by_popularity, load_stars_map, install_layer_map,
+        )
+        stars, layers = load_stars_map(), install_layer_map()
+    except Exception as exc:  # noqa: BLE001
+        print(f"[match] 热度信号不可用，跳过同档微调：{exc}", file=sys.stderr)
+        for r in results:
+            if isinstance(r, dict):
+                r["_popularity_degraded"] = f"信号加载失败: {exc}"
+        return results
+    try:
+        sort_by_popularity(results, usage, stars, layers, relevant_names)
+    except Exception as exc:  # noqa: BLE001
+        print(f"[match] 热度排序失败，保留历史排序：{exc}", file=sys.stderr)
+        for r in results:
+            if isinstance(r, dict):
+                r["_popularity_degraded"] = f"排序失败: {exc}"
+    return results
+
+
 def build_chain(selected: list, pool: list, limit: int = 6) -> list:
     """最高分技能领衔（主力），其余按 调研 -> 生产 -> 加工 -> 质检 阶段排序。
     并做"阶段补位"：若链条缺质检/交付环节，从候选中补一个，且保证不被长度截断掉。"""
@@ -582,6 +632,9 @@ def main() -> int:
     results.sort(key=lambda r: (-r["score"], r["name"]))
     # 同档内按历史效能微调：已验证好用的技能优先，主分数/档位不动
     sort_by_history(results, usage)
+    # v5.0 热度信号同档微调：必须传对口名单，保证弱相关高星技能不会压过对口技能
+    relevant = relevant_names_for_card(card, pool)
+    sort_by_popularity_safe(results, usage, relevant)
 
     combos = combo_lookup(usage, card.get("task_type", ""), promoted_only=False)
     chain = build_chain(results[:args.top], results)
