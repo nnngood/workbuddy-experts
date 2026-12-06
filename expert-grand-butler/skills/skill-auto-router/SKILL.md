@@ -1,9 +1,9 @@
 ---
 name: skill-auto-router
-version: 3.0.0
+version: 4.0.0
 display_name: 技能自动调度中枢
 display_name_en: skill-auto-router
-description: "需求驱动的纯技能调度中枢。把用户需求解析为结构化「任务解析卡」（含成果形态判断），在本机五层技能库中检索打分，排出「调研→生产→加工→质检」四阶段纯技能链，驱动执行并真正产出用户要的交付物；只推免费且高置信的技能，绝不硬凑；任务收尾真实调用记账脚本沉淀调用链。当用户提出「自动匹配技能」「该用哪个技能」「帮我选技能」「技能编排」「多技能组合」「这个任务用什么技能」「派工单」「任务复盘沉淀经验」，或启动一项需要多种能力协作的复杂交付任务时使用。适用于：正式文档/PPT交付、投标方案、行业研究、数据分析、短视频文案、企业站点建设等任意需要挑技能的场景。本技能只调度技能，不调度专家。"
+description: "需求驱动的纯技能调度中枢。先读用户习惯与记忆规则形成画像，把用户需求解析为结构化「任务解析卡」（含成果形态判断），在本机五层技能库与跨行业技能生态中择优，排出「调研→生产→加工→质检」四阶段纯技能链，驱动执行并真正产出用户要的交付物；只推免费且高置信的技能，绝不硬凑；任务收尾真实调用记账脚本沉淀调用链。当用户提出「自动匹配技能」「该用哪个技能」「帮我选技能」「技能编排」「多技能组合」「这个任务用什么技能」「派工单」「任务复盘沉淀经验」，或启动一项需要多种能力协作的复杂交付任务时使用。适用于：正式文档/PPT交付、投标方案、行业研究、数据分析、短视频文案、企业站点建设等任意需要挑技能的场景。本技能只调度技能，不调度专家。"
 description_zh: "需求驱动的纯技能调度中枢。解析需求、判定成果形态，在本机技能库检索匹配，排出四阶段技能链，驱动执行并交付用户真正要的成果；只推免费高置信技能，绝不硬凑，收尾真实记账沉淀经验。适用于正式文档/PPT交付、行业研究、数据分析、企业站点建设等需要挑技能并落地完成的任务。"
 description_en: "Requirement-driven pure skill router for WorkBuddy. Parses the request into a Task Card with deliverable-form detection, searches the local five-layer skill library, orders the chain by work stage (research, production, formatting, quality check), drives execution to produce the actual deliverable, and records real usage after delivery. Use it when the user asks to auto-match skills, choose which skill to use, orchestrate multiple skills, or run a task retrospective. This skill dispatches skills only, never experts."
 agent_created: true
@@ -52,12 +52,15 @@ agent_created: true
 | 步 | 名称 | 干什么 | 产出（默认内部） |
 |---|---|---|---|
 | **第 0 步** | 既有链路优先 | 先认用户指定/提供的链路与归档，再查记忆组合库 | 命中即沿用 |
-| **第 1 步** | 需求与成果形态解析 | 六问拆解，判定交付物形态与质量线 | 任务解析卡（JSON） |
-| **第 2 步** | 检索匹配与排链 | 四级检索 + 六维打分 + 四阶段排序 | 纯技能链 |
+| **第 0.5 步** | **用户画像锚定** | 读用户习惯与记忆规则，形成画像卡，指导需求解析与同档择优 | 画像卡（内部） |
+| **第 1 步** | 需求与成果形态解析 | 六问拆解 + 画像校准，判定交付物形态与质量线 | 任务解析卡（JSON） |
+| **第 2 步** | 检索匹配与排链 | 领域择优 + 四级检索 + 打分 + 四阶段排序 | 纯技能链 |
 | **第 3 步** | 执行与交付 | 按链真实调用技能，产出用户要的成果并过质检 | **用户要的交付物** |
 | **第 4 步** | 记忆与组合沉淀 | **真实调用** record_usage.py 记录调用链 | 更新记忆库 |
 
-> 第 1、2、4 步是内部过程；**第 3 步才是交付**。用户只问"选哪个/怎么安排"时可停在第 2 步；用户要材料/表格/文件时必须走到第 3 步拿出成品。
+> 第 0.5、1、2、4 步是内部过程；**第 3 步才是交付**。用户只问"选哪个/怎么安排"时可停在第 2 步；用户要材料/表格/文件时必须走到第 3 步拿出成品。
+>
+> **v4.0 核心升级**：精准分析需求的前提是**懂用户**——第 0.5 步把"使用习惯 + 记忆规则"从文档里写死的一句话，变成每次任务真实读取的结构化画像；"跨行业挑最优技能"靠领域能力闸门实现，不靠模糊语义猜。
 
 ---
 
@@ -111,6 +114,34 @@ PY="$HOME/.workbuddy/binaries/python/envs/default/Scripts/python.exe"
 
 ---
 
+## 第 0.5 步：用户画像锚定（v4.0 新增，内部）
+
+**精准分析需求的前提是懂用户。** 这一步把"使用习惯 + 记忆规则"从写死的话术变成真实读取的数据：
+
+```bash
+"$PY" "$SKILL_DIR/scripts/profile_context.py" --cwd "<当前工作区>" \
+  --out "$SKILL_DIR/data/user_profile.json" --compact   # 人读摘要；不加 --compact 出 JSON
+```
+
+**画像卡包含**：硬规则（强制记忆/红线）、协作偏好、当前关注、下一站、业务领域、匹配信号。来源自动发现，不写死路径：
+- 用户级 `~/.workbuddy/user-*/MEMORY.md`（用户明确写入的强制规则）
+- 当前工作区 `.workbuddy/memory/YYYY-MM-DD.md`（最新日志优先，反映"现在做到哪"）
+- 项目级 `.workbuddy/memory/MEMORY.md`
+- `--extra` 显式补充的 md
+
+**画像怎么用（不落纸）**：
+1. **校准第 1 步解析**：画像里的交付节奏（如"先 HTML 预览→Word 正式版"）、汇报偏好（表格/清单、先结论）、质量线（能呈报/能上会）直接进任务解析卡的 `constraints` / `quality_bar`。
+2. **同档择优**：`domain_skill_discovery.py` / 打分引擎会按画像 `signals` 在同档内微调顺序——**只调顺序，不加分、不改档位**（已校准阈值不动）。
+3. **遵守硬规则**：画像里的红线（如"不用不匹配技能硬凑""弃用技能不重新推荐""内部数字不外泄"）必须遵守——但**服从于用户当场显式指令**。
+
+**纪律**：
+- 画像卡是内部数据，**默认不写进交付物**。
+- 完整优先级：**用户显式指令 > 用户提供材料 > 画像规则 > 记忆组合 > 本地打分 > 外部检索**。
+  画像**不能**压过用户当场说的话，也不能推翻用户提供的归档（与最高优先级表一致）。
+- 脚本无硬顶、不静默截断：所有发现的来源全部读取；限幅只在显式 `--max-field-chars` 时发生且标记 `truncated`。
+
+---
+
 ## 第 1 步：需求与成果形态解析（内部）
 
 **完整方法论见 `references/intent-analysis-framework.md`（执行前必读一次）。**
@@ -152,6 +183,21 @@ PY="$HOME/.workbuddy/binaries/python/envs/default/Scripts/python.exe"
 ## 第 2 步：检索匹配与排链（内部）
 
 **完整规则见 `references/matching-rules.md`（执行前必读一次）。**
+
+### 2.0 跨领域择优（v4.0 新增，领域任务必走）
+
+当任务带明确行业/领域（电动车零售、SEO、医疗、金融…），先用领域能力闸门找最优技能：
+
+```bash
+"$PY" "$SKILL_DIR/scripts/domain_skill_discovery.py" \
+  --domain "电动车零售" --task "做一份进销存经营报表" --forms word,excel \
+  --profile "$SKILL_DIR/data/user_profile.json" --top 8
+```
+
+- 它先按 **领域 → 能力标签** 判定本机有无对口技能（看技能身份，不看描述里的泛词提及），
+  再从已校准打分引擎里挑最优；本机对口最高分低于备选线时判"无对口 → 定向外检"，**绝不拿弱相关技能硬凑主力**。
+- 它同时给出**定向外检查询词**（不再把生态基线全部方向倒出来）。
+- 输出是内部参考；付费/未验证技能不推荐，装前逐字读 SKILL.md 并用真实任务实测。
 
 ### 2.1 通道① 本地技能索引（必走，除非第 0 步已命中用户指定链路）
 
@@ -239,7 +285,7 @@ PY="$HOME/.workbuddy/binaries/python/envs/default/Scripts/python.exe"
   在派工单或回复里补一行"记账已完成"而没有真实调用痕迹，属于**规则遵从性失败**。
 - 用户明确"只交表格 / 别的都不用做"时，记账仍要后台执行，但**不写进交付物**。
 - 同一任务类型的相同调用链**重复达到阈值（默认 2 次）自动晋级为"预置组合"**，下次第 0 步直接命中。
-- 多一个成员会自动并入同一组合（成员重合度 ≥ 0.6 视为同一链条）。
+- 多一个成员会自动并入同一组合：**主力技能相同 + 成员重合度 ≥ 0.6** 才视为同一链条（与 `record_usage.py` 的 `similar()` 一致）。
 
 查看沉淀效果：
 
@@ -259,12 +305,15 @@ PY="$HOME/.workbuddy/binaries/python/envs/default/Scripts/python.exe"
 
 | 脚本 | 作用 |
 |---|---|
+| `scripts/profile_context.py` | **v4.0**：读用户习惯与记忆规则 → 画像卡（硬规则/偏好/当前关注/领域/信号） |
+| `scripts/domain_skill_discovery.py` | **v4.0**：跨领域择优——领域能力闸门 + 本机最优候选 + 定向外检词 + 准入提示 |
 | `scripts/scan_skills.py` | 扫描五层技能库建索引（自动发现 WorkBuddy 版本目录）；`--query` 关键字检索 |
-| `scripts/dispatch.py` | 纯技能派工单入口：技能链 + 四阶段覆盖自检 + 缺口补位建议 |
+| `scripts/dispatch.py` | 纯技能派工单入口：技能链 + 四阶段覆盖自检 + 缺口补位建议；同档内按历史效能排序 |
 | `scripts/verify_combos.py` | 校验**预置组合库自身**是否自洽；**不得**用于否定用户提供的归档 |
-| `scripts/match_skills.py` | 匹配打分引擎；`--check-combo` 组合快速通道；`--json` 机器可读 |
+| `scripts/match_skills.py` | 匹配打分引擎；`--check-combo` 组合快速通道；`--json` 机器可读；排除弃用技能 |
 | `scripts/record_usage.py` | **真实调用**记录轨迹、晋级组合；`--stats` 看报告；`--forget` 删记忆 |
 | `scripts/combo_report.py` | 生成记忆统计报告与人读版组合库 |
+| `scripts/test_v4_regression.py` | v4.0 回归：档位不漂移/历史效能同档/弃用排除/形态不崩/无 experts/画像真实/领域闸门 |
 
 ## 数据文件
 

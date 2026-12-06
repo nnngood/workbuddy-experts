@@ -1,7 +1,7 @@
 {
   "name": "expert-grand-butler",
-  "version": "3.0.0",
-  "description": "Skill-driven delivery butler: parses the task, picks the best free proven skills from the local library, orders them into a four-stage pipeline, drives execution all the way to the actual deliverable, and records real usage.",
+  "version": "4.0.0",
+  "description": "Skill-driven delivery butler: reads the user's habits and memory rules into a profile, parses the task with domain-aware skill selection, picks the best free proven skills from local and cross-domain libraries, orders them into a four-stage pipeline, drives execution to the actual deliverable, and records real usage.",
   "author": {
     "name": "张子卓",
     "email": "526414751@qq.com"
@@ -18,8 +18,8 @@
     "zh": "技能调度大掌柜"
   },
   "displayDescription": {
-    "en": "You assign the task, the butler gets it done. It picks the right free skills, runs a four-stage pipeline and hands you the finished work.",
-    "zh": "你派活，掌柜直接把活干出来。挑对免费技能，走完调研生产加工质检，交付你要的材料本身。"
+    "en": "You assign the task, the butler gets it done. It learns your habits and memory rules, picks the best free skills across domains, runs a four-stage pipeline and hands you the finished work.",
+    "zh": "你派活，掌柜直接干出来。先懂你的习惯，跨行业挑最优免费技能，走完调研生产加工质检，交付成品。"
   },
   "avatar": "avatars/expert.png",
   "categoryId": "09-OperationsHR",
@@ -31,7 +31,7 @@
   "tags": [
     { "en": "Skill Dispatch", "zh": "技能调度" },
     { "en": "Task Delivery", "zh": "任务交付" },
-    { "en": "Free & Proven", "zh": "免费优选" }
+    { "en": "Profile & Proven", "zh": "画像择优" }
   ],
   "quickPrompts": [
     { "en": "I have a task: ___. Pick the best free skills and get the result done.", "zh": "我有个任务：___。帮我用最合适的免费技能，把成果直接做出来。" },

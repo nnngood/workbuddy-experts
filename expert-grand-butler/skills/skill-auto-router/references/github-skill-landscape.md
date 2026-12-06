@@ -33,7 +33,7 @@
 
 ## 三、本机相对薄弱、值得从 GitHub 补的方向
 
-按「与用户业务相关度 × 本机缺口」排序。2026-12-06 二次检索到 HotSkills 每日榜（hotskillsdev/awesome-agent-skills，追踪 4.9k 技能仓库，按真实增长排名），以下为当期新星方向：
+按「与当前用户业务相关度 × 本机缺口」排序（业务领域在运行时从画像卡 `domain_context` 读取，本文件不写死）。2026-12-06 二次检索到 HotSkills 每日榜（hotskillsdev/awesome-agent-skills，追踪 4.9k 技能仓库，按真实增长排名），以下为当期新星方向：
 
 | 当期新星（2026-12-04 榜） | stars / 7日增长 | 补什么 |
 |---|---|---|
@@ -86,12 +86,19 @@
 python scripts/scan_skills.py --query "<候选能力词>" --top 10
 ```
 
+**v4.0：先用领域择优脚本生成"定向"外检词，不要把上表所有方向倒出来**：
+
+```bash
+python scripts/domain_skill_discovery.py --domain "<领域>" --task "<任务>" --forms "<形态>"
+# 它只在领域命中标签时给对应方向（最多 4 条）；本机对口可用时直接给候选，不外检。
+```
+
 ---
 
 ## 六、历史教训（不要重犯）
 
-- 2026-11-28 曾装 `investment-value-assessment`，套 20 条负面清单误判车姑姑项目，
+- 2026-11-28 曾装 `investment-value-assessment`，套 20 条负面清单误判用户的项目，
   用户明确指出「连小程序功能都没搞懂」，已弃用并备份到 `_backup_investment-value-assessment_20261128`。
   **教训**：外部技能「看起来专业」不等于懂用户业务，安装后必须用真实任务验证，
-  一旦误导决策或产出不可信，立即弃用并从组合库移除。
+  一旦误导决策或产出不可信，立即弃用并从组合库移除；该技能已列入 `DEPRECATED_SKILLS` 永不重推。
 - 用户已明确弃用的技能/专家，不得因为匹配分高就重新推荐。这类偏好记入 `usage_stats.json` 的 notes。

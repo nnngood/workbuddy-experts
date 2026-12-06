@@ -13,7 +13,7 @@ v3.0 起本脚本【只调度技能，不调度专家】。agent 型专家没有
 
 用法：
   python dispatch.py --card card.json
-  python dispatch.py --task "写一份正式项目建议书" --forms word --type "正式方案类文档"
+  python dispatch.py --task "写一份正式项目建议书" --forms word --task-type "正式方案类文档"
   python dispatch.py --task "评估这个项目该不该投资" --forms research --json
 """
 from __future__ import annotations
@@ -48,7 +48,7 @@ def match_skills(card: dict, top: int) -> list:
     try:
         from match_skills import (  # noqa: E402
             load_index, build_df, load_usage, build_signature,
-            score_skill, STOPWORDS, tier_of,
+            score_skill, STOPWORDS, tier_of, sort_by_history, DEPRECATED_SKILLS,
         )
         from scan_skills import tokenize  # noqa: E402
     except Exception as exc:
@@ -72,11 +72,14 @@ def match_skills(card: dict, top: int) -> list:
     # 修复 v2.x 真 bug：原 dispatch 未设置 _type_tokens，导致类型分（10分）永远为 0。
     # match_skills.py 的 main 会设置它，但 dispatch 绕过 main 直接调 score_skill，漏了。
     card["_type_tokens"] = sorted(set(tokenize(card.get("task_type", ""))) - STOPWORDS)
-    pool = [s for s in index["skills"] if s["name"] != "skill-auto-router"]
+    pool = [s for s in index["skills"]
+            if s["name"] != "skill-auto-router" and s["name"] not in DEPRECATED_SKILLS]
     results = [score_skill(s, card, tokens, usage, df, max(1, index["count"]), signature, anchor)
                for s in pool]
     results = [r for r in results if r["score"] >= 15]
     results.sort(key=lambda r: (-r["score"], r["name"]))
+    # 同档内按历史效能微调（已验证好用的优先），主分数/档位不变
+    sort_by_history(results, usage)
     top_results = results[:top]
     for r in top_results:
         r.setdefault("tier", tier_of(r["score"]))
@@ -139,6 +142,7 @@ def suggest_stage_skills(stage: str, limit: int = 3) -> list:
     idx = load_json(SKILL_INDEX) or {"skills": []}
     available = {s.get("name", "") for s in idx.get("skills", []) if isinstance(s, dict)}
     available.discard("skill-auto-router")
+    available -= DEPRECATED_SKILLS  # 弃用技能不得作为补位建议
     found = [n for n in STAGE_PREFERRED.get(stage, []) if n in available][:limit]
     if len(found) >= limit:
         return found
@@ -168,6 +172,8 @@ def render(card: dict, skills: list) -> str:
         "## 一、建议调用的技能链",
         "",
     ]
+    # 过滤引擎错误对象：不能让 {"error": ...} 流到 stage_coverage 造成 KeyError
+    skills = [s for s in skills if isinstance(s, dict) and "name" in s and "error" not in s]
     if not skills:
         lines.append("_本机技能索引未命中，需走推荐市场/开放生态检索。_")
     for i, s in enumerate(skills, 1):
@@ -208,7 +214,18 @@ def main() -> int:
     args = ap.parse_args()
 
     if args.card:
-        card = json.loads(Path(args.card).read_text(encoding="utf-8"))
+        p = Path(args.card)
+        if not p.is_file():
+            print(f"❌ 任务解析卡文件不存在：{p}", file=sys.stderr)
+            return 2
+        try:
+            card = json.loads(p.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            print(f"❌ 任务解析卡不是合法 JSON：{p} — {exc}", file=sys.stderr)
+            return 2
+        if not isinstance(card, dict):
+            print(f"❌ 任务解析卡必须是 JSON 对象：{p}", file=sys.stderr)
+            return 2
     else:
         card = {}
     card.setdefault("task", args.task or "")
@@ -226,6 +243,7 @@ def main() -> int:
     skills = match_skills(card, args.top)
 
     if args.json:
+        skills = [s for s in skills if isinstance(s, dict) and "name" in s and "error" not in s]
         cov = stage_coverage(skills)
         gaps = [s for s in STAGES if not cov[s]]
         print(json.dumps({

@@ -39,6 +39,10 @@ USAGE_FILE = DATA_DIR / "usage_stats.json"
 # 本技能自身名称：参与打分会让路由器把自己当候选，必须排除
 SELF_NAME = "skill-auto-router"
 
+# 用户明确弃用的技能：不得因匹配分高重新推荐（来源 github-skill-landscape.md 历史教训：
+# investment-value-assessment 套负面清单误判车姑姑项目，用户指出"连小程序功能都没搞懂"）。
+DEPRECATED_SKILLS = {"investment-value-assessment"}
+
 # --------------------------------------------------------------------------- #
 # 成果形态信号表：strong(区分度词,权重2) / weak(辅助词,权重1)
 # 只有 strong 命中才可能拿满分；weak 单独命中不足为凭，避免"汇报/文档"这类泛词虚高。
@@ -365,6 +369,44 @@ def tier_of(score: float) -> str:
     return "参考"
 
 
+def history_efficacy(usage: dict) -> dict:
+    """从真实记账数据统计每个技能的「历史效能」= 成功次数加权频次。
+    只作同档排序的 tie-break，**绝不加入主分数**——不改 v3.0 已标定的阈值。
+    公式：成功 ×2、失败 ×0.5，再开方压缩量级；只反映"被验证过好用"。
+    """
+    # 类型防御：usage_stats.json 可能被手工改坏，不能因为脏数据崩掉整个调度
+    raw_counts = usage.get("skill_counts")
+    counts = raw_counts if isinstance(raw_counts, dict) else {}
+    raw_records = usage.get("records")
+    records = raw_records if isinstance(raw_records, list) else []
+    ok = {}
+    for rec in records:
+        if not isinstance(rec, dict) or not rec.get("success"):
+            continue
+        skills = rec.get("skills")
+        if not isinstance(skills, list):
+            continue
+        for s in skills:
+            if isinstance(s, str):
+                ok[s] = ok.get(s, 0) + 1
+    eff = {}
+    for name, n in counts.items():
+        successes = ok.get(name, 0)
+        eff[name] = round(math.sqrt(2.0 * successes + 0.5 * max(0, n - successes)), 3)
+    return eff
+
+
+def sort_by_history(results: list, usage: dict) -> list:
+    """同档内按历史效能降序重排（档位/主分数不变）。只有效能 > 0 才影响顺序。"""
+    eff = history_efficacy(usage)
+    tier_order = {"主选": 0, "辅选": 1, "备选": 2, "参考": 3}
+    for r in results:
+        r["_history_eff"] = eff.get(r["name"], 0.0)
+    results.sort(key=lambda r: (tier_order.get(tier_of(r["score"]), 9),
+                                -r["_history_eff"], -r["score"], r["name"]))
+    return results
+
+
 def build_chain(selected: list, pool: list, limit: int = 6) -> list:
     """最高分技能领衔（主力），其余按 调研 -> 生产 -> 加工 -> 质检 阶段排序。
     并做"阶段补位"：若链条缺质检/交付环节，从候选中补一个，且保证不被长度截断掉。"""
@@ -474,7 +516,18 @@ def main() -> int:
     cwd = Path(args.cwd).resolve() if args.cwd else Path.cwd()
 
     if args.card:
-        card = json.loads(Path(args.card).read_text(encoding="utf-8"))
+        p = Path(args.card)
+        if not p.is_file():
+            print(f"❌ 任务解析卡文件不存在：{p}", file=sys.stderr)
+            return 2
+        try:
+            card = json.loads(p.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            print(f"❌ 任务解析卡不是合法 JSON：{p} — {exc}", file=sys.stderr)
+            return 2
+        if not isinstance(card, dict):
+            print(f"❌ 任务解析卡必须是 JSON 对象：{p}", file=sys.stderr)
+            return 2
     else:
         card = {}
     card.setdefault("task", args.task or "")
@@ -516,8 +569,9 @@ def main() -> int:
     index = load_index(cwd)
     df = build_df(index)
     n_docs = max(1, index["count"])
-    # 排除本技能自身，避免路由器把自己当成候选技能推荐
-    pool = [s for s in index["skills"] if s["name"] != SELF_NAME]
+    # 排除本技能自身 + 用户已明确弃用的技能，避免"分高就重新推荐弃用技能"
+    pool = [s for s in index["skills"]
+            if s["name"] != SELF_NAME and s["name"] not in DEPRECATED_SKILLS]
 
     # 任务签名：只拿最有区分度的词当领域相关性的判据
     signature, sig_anchor = build_signature(task_tokens, df, n_docs)
@@ -526,6 +580,8 @@ def main() -> int:
                for s in pool]
     results = [r for r in results if r["score"] >= 15]
     results.sort(key=lambda r: (-r["score"], r["name"]))
+    # 同档内按历史效能微调：已验证好用的技能优先，主分数/档位不动
+    sort_by_history(results, usage)
 
     combos = combo_lookup(usage, card.get("task_type", ""), promoted_only=False)
     chain = build_chain(results[:args.top], results)
