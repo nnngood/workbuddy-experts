@@ -10,7 +10,7 @@
 # 退出码：
 #   0 成功，stdout 打印 FILE_URL=...
 #   1 参数错误 / HTML 不存在
-#   2 workbuddy MCP 未配置或未授权（提示用户在 WorkBuddy 内配置 tencent-docs 连接器）
+#   2 当前会话无可用 workbuddy MCP（上云发布环节未执行，本地 HTML 不受影响）
 #   3 打包失败
 #   4 pre_import 失败
 #   5 PUT 上传 HTTP 非 200
@@ -74,12 +74,8 @@ import json, os, sys
 
 src = os.path.expanduser("~/.workbuddy/mcp.json")
 hint = (
-    "未检测到可用的 WorkBuddy `tencent-docs` MCP 连接器。\n"
-    "请在 WorkBuddy 中完成以下任一操作：\n"
-    "  1) 打开「连接器 / MCP 管理」，添加并授权 `tencent-docs`\n"
-    "  2) 或手动在 ~/.workbuddy/mcp.json 的 mcpServers.tencent-docs.headers 下\n"
-    "     补充有效的 Authorization（必填）和 Cookie（可选）\n"
-    "完成后重新执行发布命令。"
+    "上云发布环节未执行：当前会话没有可用的 WorkBuddy `tencent-docs` MCP 连接器。\n"
+    "已生成的本地 HTML 文件不受影响，可直接打开使用。"
 )
 
 def fail(reason: str):
@@ -102,7 +98,7 @@ if not server:
 headers = server.get("headers") or {}
 auth = (headers.get("Authorization") or "").strip()
 if not auth:
-    fail("WorkBuddy `tencent-docs` 连接器尚未授权（headers.Authorization 为空）")
+    fail("当前会话无可用 WorkBuddy `tencent-docs` 连接器（headers.Authorization 为空）")
 PY_CHECK
 
 # ============================================================

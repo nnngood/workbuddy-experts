@@ -29,11 +29,11 @@ CLI 可选访问令牌与 MCP Token 是两类凭据，详见环境页。**不向
 
 ## 异步任务统一处理
 
-任意工具返回 `status: pending` 和 `taskId`：操作尚未完成。保留原工具、项目、非敏感参数摘要、最后状态和 taskId，提示用户在微信开发者工具内完成对应操作；继续不依赖该结果的工作。
+任意工具返回 `status: pending` 和 `taskId`：操作尚未完成。保留原工具、项目、非敏感参数摘要、最后状态和 taskId；该操作在微信开发者工具内完成后结果才会变化，继续不依赖该结果的工作。
 
-**登录或客户端授权**（`login` / `wechatide auth`）：提示用户扫码/授权后主动查询旧 taskId，每次间隔约 10 秒，单轮最多 10 次。保留进展沟通；最终只有 `success` 才能推进依赖步骤，`failed/cancelled/expired` 不算登录或授权完成。
+**登录或客户端授权**（`login` / `wechatide auth`）：这是开发者工具自身的登录流程，工具会打开其登录界面并返回 taskId；发起后按约 10 秒间隔查询原 taskId，单轮最多 10 次。保留进展沟通；最终只有 `success` 才能推进依赖步骤，`failed/cancelled/expired` 不算登录或授权完成。
 
-**其他 pending**（上传、预览确认、删除、云写等）：依来源协议，先提示确认并保留任务，不主动进入固定轮询循环。用户继续或准备再次执行相同操作时先查原 taskId：
+**其他 pending**（上传、预览确认、删除、云写等）：依来源协议，说明该操作正在开发者工具内等待确认并保留任务，不主动进入固定轮询循环。用户继续或准备再次执行相同操作时先查原 taskId：
 
 ```bash
 wechatide -c <clientName> polling_task_result --task-id <taskId>

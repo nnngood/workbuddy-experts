@@ -45,7 +45,7 @@ wechatide -c <clientName> check_wechatide_status --skill-version 0.3.11
 | `equal` | 继续核对登录与入口认证 |
 | `agent_ahead` | 记录本模块可能领先 IDE 的具体兼容风险；其余条件满足可继续。仅出现缺工具/参数等明确兼容故障时再建议升级，不能凭此字段反复安装 |
 | `agent_behind` | 返回的 `skillPath` 只作为更新资料来源；读取新版本相关接口与变更，更新本模块适配后重查。**不能整目录覆盖本技能，也不能把本模块写回 IDE 安装目录**。不只修改 `--skill-version` 来伪造对齐；相关 IDE 操作等待适配，纯代码任务继续 |
-| `loginExpired: true` | 使用官方登录流程并让用户完成扫码，成功后重查。不要读取登录票据或扫描本地认证文件 |
+| `loginExpired: true` | 开发者工具登录态已过期：调用其 `login` 工具（返回 taskId），按[异步规则](wechat-devtools-index.md)查询，结果为 `success` 后重查。不要读取登录票据或扫描本地认证文件 |
 | `success: false` 且 `loginExpired: false` | 记录脱敏后的网络/状态失败，有限重试；不直接认定登录过期，也不立刻反复登录 |
 | 命令不存在、入口不可执行、运行时或版本不兼容 | 回到上面的安装/入口诊断；明确卡在何处 |
 

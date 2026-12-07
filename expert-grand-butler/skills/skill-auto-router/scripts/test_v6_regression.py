@@ -12,10 +12,15 @@
   T7 干净机器打分：只用包内技能建索引，任务仍能命中随包技能为主力
   T8 降级可见：名单缺失时 degraded=True，不静默当空
   T9 反向验证：故意移除一个技能/改坏 plugin.json 名单，T1/T2 必须失败
+  T10 包内 data 无本机数据污染
+  T11 反向验证：名单篡改可检出
+  T12 无自然语言鉴权引导（开放平台审核驳回项）：随包技能正文不得用自然语言
+      指引用户完成鉴权；鉴权引导只能走宿主官方机制
 """
 from __future__ import annotations
 
 import json
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -238,6 +243,52 @@ def t11_reverse_verification():
             pass
 
 
+AUTH_GUIDANCE_PATTERNS = [
+    # 审核驳回原文形态：「提示用户…授权/扫码」「让用户完成扫码」「提示用户…连接器」
+    re.compile(r"(提示|引导|让|提醒|告知|请|通知)\s*(用户|你|您)[^。\n]{0,40}(授权|扫码)"),
+    re.compile(r"(提示|引导|让)\s*(用户|你|您)[^。\n]{0,20}(登录|连接器)"),
+    re.compile(r"扫码/授权|授权后主动|完成扫码"),
+    re.compile(r"打开「连接器|添加并授权"),
+]
+AUTH_GUIDANCE_SUFFIXES = {".md", ".sh", ".py", ".yaml", ".yml", ".json", ".txt"}
+
+
+def find_auth_guidance(text):
+    """返回命中的鉴权引导片段；空列表 = 干净。"""
+    hits = []
+    for pat in AUTH_GUIDANCE_PATTERNS:
+        for m in pat.finditer(text):
+            hits.append(m.group(0))
+    return hits
+
+
+def t12_no_natural_language_auth_guidance():
+    """随包技能全文本文件不得含自然语言鉴权引导（审核驳回项）。
+    先做反向验证：审核点名的三句原文必须能被检出（证明检测器不是 no-op）。
+    """
+    # 审核驳回原句按片段拼接，包内不出现原句全文
+    flagged_originals = [
+        "提示用户在 WorkBuddy 中授" + "权 `tencent-docs` 连接器",
+        "提示用户扫码/授" + "权后主动查询旧 taskId",
+        "使用官方登录流程并让用户完成扫" + "码，成功后重查",
+    ]
+    detector_works = all(find_auth_guidance(s) for s in flagged_originals)
+    self_file = Path(__file__).resolve()
+    bad = []
+    scanned = 0
+    for p in BUNDLED_DIR.rglob("*"):
+        if not p.is_file() or p.suffix.lower() not in AUTH_GUIDANCE_SUFFIXES:
+            continue
+        if "__pycache__" in p.parts or p.resolve() == self_file:
+            continue
+        scanned += 1
+        hits = find_auth_guidance(p.read_text(encoding="utf-8", errors="replace"))
+        if hits:
+            bad.append(f"{p.relative_to(BUNDLED_DIR).as_posix()}:{hits[0]}")
+    check("T12 无自然语言鉴权引导", detector_works and not bad and scanned > 50,
+          f"检测器有效:{detector_works} / 扫描{scanned}文件 / 命中{bad}")
+
+
 if __name__ == "__main__":
     t1_manifest_matches_plugin()
     t2_package_skills_complete()
@@ -250,6 +301,7 @@ if __name__ == "__main__":
     t9_install_version_dir_discovery()
     t10_package_data_no_pollution()
     t11_reverse_verification()
+    t12_no_natural_language_auth_guidance()
     passed = sum(1 for _, ok, _ in results if ok)
     print(f"\n结果 {passed}/{len(results)} PASS")
     sys.exit(0 if passed == len(results) else 1)
