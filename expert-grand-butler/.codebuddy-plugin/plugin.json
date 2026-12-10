@@ -1,7 +1,7 @@
 {
   "name": "expert-grand-butler",
-  "version": "6.0.1",
-  "description": "All-in-one skill butler: ships a full set of proven free skills inside the expert package, so installing it alone is enough on any clean machine. Reads habits and memory into a profile, anchors the session goal and rechecks context each stage, ranks skills by real usage and GitHub stars within each tier, runs a four-stage pipeline to the actual deliverable, and records real usage.",
+  "version": "6.1.0",
+  "description": "All-in-one skill butler that ships a full set of proven free skills and enforces a four-rule collaboration protocol: plain-language go-ahead on big jobs, expert framing for vague asks, one-question-at-a-time discovery, and evidence-backed delivery with three concrete failure cases.",
   "author": {
     "name": "张子卓",
     "email": "526414751@qq.com"
